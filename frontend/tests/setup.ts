@@ -1,4 +1,12 @@
-// Vitest/Jest-like setup file placeholder
-import '@testing-library/jest-dom'
+// Test setup file for Vitest
+import { expect, afterEach } from 'vitest'
+import { cleanup } from '@testing-library/preact'
 
-export default {}
+// Extend expect with custom matchers if needed
+// import * as matchers from '@testing-library/jest-dom/matchers'
+// expect.extend(matchers)
+
+// Cleanup after each test
+afterEach(() => {
+  cleanup()
+})

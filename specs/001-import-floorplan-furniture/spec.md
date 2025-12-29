@@ -9,62 +9,61 @@
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - Import Floor Plan (Priority: P1)
-A single user imports a floor-plan image (JPEG/PNG/SVG) and defines the image scale so measurements in the image map to real-world units.
+The editor is split into multiple screens to guide the user through a clear, testable flow:
+
+- Screen A — Upload & Scale (Entry): user uploads a floorplan image, zooms/pans to set two precise reference points and enters the real-world distance between them to calculate the scale factor.
+- Screen B — Layout & Furniture Import: user sees the scaled floorplan, can import a furniture catalog (JSON), drag items from a side panel into the plan, move and rotate them, and zoom/pan the plan while editing.
+- Screen C — Export: user finalizes layout and exports a snapshot (PNG/PDF) or a layout package that includes placement metadata and scale.
+
+These screens create independently-testable slices of functionality.
+
+### User Story A1 - Upload & Calibrate Scale (Screen A) (Priority: P1)
+A single user uploads a floor-plan image (PNG/JPEG/SVG) and defines the image scale by selecting two reference points while zoomed in to ensure pixel-accurate selection.
 
 **Why this priority**: Without the floor plan and correct scale there is no value; this is the core of the feature.
 
-**Independent Test**: Import a sample image, set a scale using two reference points with a known distance, and verify the measured distance matches the expected real-world value within tolerance.
+**Independent Test**: Import a sample image, zoom to a feature, set two reference points and a known distance, and verify the calculated scale matches within ±2%.
 
 **Acceptance Scenarios**:
-1. **Given** a floorplan image, **When** the user uploads it, **Then** the image is displayed and can be panned/zoomed without loss of fidelity.
-2. **Given** two selected points and a real-world distance input, **When** the user confirms the scale, **Then** the app records a scale factor (px → meters or cm) and shows a measurement overlay that matches the provided distance within ±2%.
+1. **Given** a floorplan image, **When** the user uploads it, **Then** it is displayed on Screen A with pan/zoom controls and high-fidelity rendering.
+2. **Given** the user selects two reference points while zoomed, **When** they enter the real-world distance and confirm, **Then** the app computes and persists a per-floorplan scale factor (px → real units) and displays a measurement overlay within ±2% accuracy.
+3. **Given** the user needs higher precision, **When** they zoom further and re-place reference points, **Then** the recalculated scale updates and placed markers snap to exact pixel positions.
 
----
+### User Story B1 - Import Furniture Catalog (Screen B) (Priority: P1)
+On Screen B the user can import a furniture catalog that complies with a simple JSON manifest schema (see Requirements). Imported items become available in a side panel for drag-and-drop placement.
 
-### User Story 2 - Import & Place Furniture (Priority: P1)
-User imports or selects items from a predefined furniture library and places them onto the scaled floor plan. Items are automatically scaled using the active floor-plan scale.
+**Why this priority**: Users need real furniture models to validate fit and layout.
 
-**Why this priority**: Core user value — verifying fit of furniture in rooms.
-
-**Independent Test**: Add a furniture item with known real-world dimensions and verify the displayed footprint on the plan matches expected size within ±3%.
-
-**Acceptance Scenarios**:
-1. **Given** a selected furniture item, **When** the user places it on the floor plan, **Then** the item is rendered at the correct scaled size and can be moved.
-2. **Given** a furniture item placed, **When** the user switches scale or updates reference, **Then** the furniture footprint reflows to the new scale and keeps relative positions.
-3. **Given** a user-provided furniture manifest (JSON or CSV) or a single-item import, **When** the user imports it, **Then** the app validates, persists locally, and shows the imported items in the furniture library so they can be placed and visualized on the plan.
-
----
-
-### User Story 3 - Manipulate Furniture (Priority: P2)
-User can move, rotate, and nudge furniture items interactively to explore layouts.
-
-**Why this priority**: Enables realistic layout exploration; lower than import because it depends on P1/P2 implementation.
-
-**Independent Test**: Place an item, rotate it 90°, and assert the item's bounding box updates and retains its correct real-world footprint.
+**Independent Test**: Import a provided JSON manifest (≤50 items), validate schema, and ensure items appear in the side panel library within 10 seconds.
 
 **Acceptance Scenarios**:
-1. **Given** a placed item, **When** the user drags the item, **Then** the position updates and the UI shows live coordinates relative to the plan scale.
-2. **Given** a placed item, **When** the user rotates the item, **Then** the rotation is visually applied and the footprint area updates accordingly.
+1. **Given** a valid JSON catalog, **When** the user imports it on Screen B, **Then** the app validates the manifest, persists the items locally, and lists them in the side panel library.
+2. **Given** an invalid catalog, **When** the user attempts import, **Then** the app returns clear validation errors explaining required fields and rejects the file.
 
----
+### User Story B2 - Place & Manipulate Furniture (Screen B) (Priority: P1)
+User drags items from the side panel onto the scaled floorplan; items are rendered at the correct scaled size and can be moved, rotated, and nudged. The plan remains fully zoomable to allow precise placement.
 
-### User Story 4 - Export & Snapshot (Priority: P3)
-User can export a snapshot (PNG/PDF) of the arranged layout.
-
-**Why this priority**: Useful for sharing, not required for initial validation.
-
-**Independent Test**: Export a layout and confirm the generated image matches the current viewport layout and scale.
+**Independent Test**: Place a furniture item with known dimensions, rotate it, and verify footprint dimensions within ±3%.
 
 **Acceptance Scenarios**:
-1. **Given** a layout, **When** the user triggers export, **Then** the generated file contains the same scaled items and annotations visible in the editor.
+1. **Given** a furniture item in the library, **When** the user drags it into the plan, **Then** the item is rendered at the correct scaled footprint and appears in the placed-items list.
+2. **Given** a placed item, **When** the user drags/rotates it, **Then** the UI updates position/rotation in real-time and shows live coordinates/rotation angle relative to the plan scale.
+3. **Given** the user zooms while editing, **When** they drop or nudge items, **Then** drop/drag targets are precise and consistent across zoom levels.
 
----
+### User Story C1 - Export Layout & Metadata (Screen C) (Priority: P2)
+After layout is complete, user exports a high-fidelity snapshot (PNG/PDF) and/or a layout package containing furniture placement metadata and the associated floorplan scale.
+
+**Independent Test**: Export the current layout and confirm the generated asset matches the visual layout and that an accompanying metadata JSON contains placed items with coordinates, rotation, and the floorplan scale.
+
+**Acceptance Scenarios**:
+1. **Given** a completed layout, **When** the user exports, **Then** the PNG/PDF visually matches the editor viewport and a machine-readable JSON (optional) contains placement data and scale.
 
 ### Edge Cases
+
 - Extremely high-resolution images (memory limits): app should warn and suggest downscaling before import.
-- Ambiguous or incorrect scale input: require confirmation and allow re-calibration.
-- Overlapping furniture: allow stacking order and simple collision highlight; there is no automatic collision-resolve in MVP.
+- Ambiguous or incorrect scale input: require confirmation and allow re-calibration on Screen A; changes should reflow placed furniture on Screen B.
+- Invalid furniture catalog schema: provide clear validation errors and do not add partial items to the library.
+- Overlapping furniture: allow stacking order and simple collision highlight; automatic collision-resolve remains OUT_OF_SCOPE for MVP.
 
 ## Requirements *(mandatory)*
 
@@ -85,12 +84,20 @@ User can export a snapshot (PNG/PDF) of the arranged layout.
   3D visualization, vertical stacking, or full 3D transforms are OUT OF SCOPE for this feature.
 - **FR-014**: System MUST allow users to import a custom furniture set (JSON or CSV manifest) or single furniture items with dimensions; the system MUST validate the input, persist the imported items locally, and load them into the furniture library for placement and visualization.
 
+- **FR-015**: System MUST present the workflow across multiple screens: (A) Upload & Scale, (B) Layout & Furniture Import, (C) Export. Each screen must expose the controls relevant to its task and allow navigation between screens while preserving state.
+- **FR-016**: System MUST provide pan and zoom controls on both Screen A and Screen B; zooming must allow pixel-accurate placement of reference points and furniture drops.
+- **FR-017**: System MUST accept furniture catalogs in a JSON manifest with a documented schema (minimum fields: id, name, width_mm, depth_mm, optional image/icon, optional metadata). The app MUST validate manifests and reject malformed files with clear errors.
+- **FR-018**: System MUST provide a side-panel library on Screen B with drag-and-drop support for placing items into the plan; placed items must be selectable, movable, rotatable, and removable.
+
+
 ### Key Entities
 - **FloorPlan**: { id, sourceImage, scaleFactor, referencePoints[], metadata }
 - **FurnitureItem**: { id, name, footprintWidth, footprintDepth, image/icon, metadata }
 - **PlacedItem**: { id, furnitureId, xPx, yPx, rotationDeg, widthPx, depthPx }
 - **Layout**: { id, floorPlanId, placedItems[] }
  - **UserFurnitureSet**: { id, name, sourceFile?, items: FurnitureItem[], importedAt }
+ - **FurnitureCatalogManifest**: { manifestId, sourceFileName, items: CatalogItem[], importedAt }
+ - **CatalogItem**: { id, name, width_mm, depth_mm, height_mm?, imageUrl?, metadata? }
 
 ## Success Criteria *(mandatory)*
 
@@ -101,6 +108,9 @@ User can export a snapshot (PNG/PDF) of the arranged layout.
 - **SC-004**: Linting, static-analysis and formatting checks run in CI and block merges when they fail.
 - **SC-005**: A user can perform the primary flow (import, scale, place one item, rotate) in under 3 minutes of hands-on time (usability observation metric).
  - **SC-006**: A user can import a custom furniture manifest and see imported items appear in the library and rendered on the plan within 10 seconds for typical manifests (≤50 items).
+ - **SC-007**: Users can drag an item from the side panel and place it at a specific canvas coordinate with precision preserved across zoom levels (verified by automated integration tests).
+ - **SC-008**: Exported snapshot or package includes placement metadata and the floorplan scale; the metadata JSON accurately lists placed items (id, x, y, rotation, footprint dimensions) for every placed item.
+ - **SC-009**: JSON catalog import validation returns human-readable errors for malformed manifests and prevents partial imports.
 
 ## Assumptions
 - Single-user, local-first web app; no backend required for MVP.

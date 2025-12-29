@@ -1,40 +1,109 @@
-import { h, render } from 'preact'
+import { render } from 'preact'
 import { useState } from 'preact/hooks'
-import FloorplanUploader from '../components/FloorplanUploader'
-import FloorplanCanvas from '../components/FloorplanCanvas'
-import ScaleCalibration from '../components/ScaleCalibration'
-
-type Floor = { sourceImage: string; widthPx: number; heightPx: number; metersPerPx?: number }
+import './style.css'
+import { ScreenAFloorplanUploader } from '../components/screens/ScreenA_FloorplanUploader'
+import { ScreenAFloorplanCanvas } from '../components/screens/ScreenA_FloorplanCanvas'
+import { ScreenAScaleCalibration } from '../components/screens/ScreenA_ScaleCalibration'
+import { storageService } from '../services/storage'
+import type { FloorPlan } from '../models/floorplan'
 
 function App() {
-  const [floor, setFloor] = useState<Floor | null>(null)
+  const [floorPlan, setFloorPlan] = useState<FloorPlan | null>(null)
+  const [isCalibrated, setIsCalibrated] = useState(false)
+  const [calibrationPoint1, setCalibrationPoint1] = useState<{ xPx: number; yPx: number } | null>(null)
+  const [calibrationPoint2, setCalibrationPoint2] = useState<{ xPx: number; yPx: number } | null>(null)
+  const [isSelectingPoint, setIsSelectingPoint] = useState<1 | 2 | null>(null)
+
+  const handleFloorPlanUploaded = (newFloorPlan: FloorPlan) => {
+    setFloorPlan(newFloorPlan)
+    setIsCalibrated(false)
+    setCalibrationPoint1(null)
+    setCalibrationPoint2(null)
+    setIsSelectingPoint(null)
+    storageService.saveFloorPlan(newFloorPlan)
+  }
+
+  const handleCanvasClick = (x: number, y: number) => {
+    if (isSelectingPoint === 1) {
+      setCalibrationPoint1({ xPx: x, yPx: y })
+      setIsSelectingPoint(null)
+    } else if (isSelectingPoint === 2) {
+      setCalibrationPoint2({ xPx: x, yPx: y })
+      setIsSelectingPoint(null)
+    }
+  }
+
+  const handlePointSelected = (pointNumber: 1 | 2, x: number, y: number) => {
+    // Special case: x=-1, y=-1 means reset all
+    if (x === -1 && y === -1) {
+      setCalibrationPoint1(null)
+      setCalibrationPoint2(null)
+      setIsSelectingPoint(null)
+      return
+    }
+    // x=0, y=0 means button clicked - enter selection mode
+    if (x === 0 && y === 0) {
+      setIsSelectingPoint(pointNumber)
+      return
+    }
+  }
+
+  const handleCalibrationComplete = (calibratedFloorPlan: FloorPlan) => {
+    setFloorPlan(calibratedFloorPlan)
+    setIsCalibrated(true)
+    setCalibrationPoint1(null)
+    setCalibrationPoint2(null)
+    setIsSelectingPoint(null)
+    storageService.saveFloorPlan(calibratedFloorPlan)
+    alert('Scale calibration complete! Scale factor: ' + calibratedFloorPlan.scaleFactor?.toFixed(2) + ' px/m')
+  }
 
   return (
-    <div style={{ padding: 20, fontFamily: 'Arial, sans-serif' }}>
-      <h1>House Organizer (dev)</h1>
+    <div class="app-container">
+      <header>
+        <h1>House Organizer</h1>
+        <p>Import floor plans, set scale, and arrange furniture</p>
+      </header>
 
-      <section style={{ marginBottom: 20 }}>
-        <FloorplanUploader onUpload={(p) => setFloor({ sourceImage: p.sourceImage, widthPx: p.widthPx, heightPx: p.heightPx })} />
-      </section>
+      <main>
+        {!floorPlan ? (
+          <ScreenAFloorplanUploader onFloorPlanUploaded={handleFloorPlanUploaded} />
+        ) : (
+          <div class="floorplan-workspace">
+            <h2>Floor Plan: {floorPlan.metadata.name || 'Untitled'}</h2>
+            
+            <ScreenAFloorplanCanvas 
+              floorPlan={floorPlan} 
+              onCanvasClick={!isCalibrated ? handleCanvasClick : undefined}
+              referencePoints={[calibrationPoint1, calibrationPoint2]}
+            />
 
-      {floor && (
-        <section>
-          <h2>Preview</h2>
-          <FloorplanCanvas src={floor.sourceImage} widthPx={floor.widthPx} heightPx={floor.heightPx} />
+            {!isCalibrated && (
+              <>
+                <ScreenAScaleCalibration
+                  floorPlan={floorPlan}
+                  onCalibrationComplete={handleCalibrationComplete}
+                  onPointSelected={handlePointSelected}
+                  point1={calibrationPoint1}
+                  point2={calibrationPoint2}
+                />
+                {isSelectingPoint && (
+                  <div class="selection-instruction">
+                    Click on the floor plan to select Point {isSelectingPoint}
+                  </div>
+                )}
+              </>
+            )}
 
-          <h3 style={{ marginTop: 12 }}>Scale Calibration</h3>
-          <ScaleCalibration
-            imageSrc={floor.sourceImage}
-            widthPx={floor.widthPx}
-            heightPx={floor.heightPx}
-            onCalibrate={(metersPerPx) => setFloor({ ...floor, metersPerPx })}
-          />
-
-          {floor.metersPerPx && (
-            <div style={{ marginTop: 8 }}>Current scale: {floor.metersPerPx.toFixed(6)} meters / px</div>
-          )}
-        </section>
-      )}
+            {isCalibrated && (
+              <div class="calibration-status">
+                <p>✓ Scale calibrated: {floorPlan.scaleFactor?.toFixed(2)} pixels/meter</p>
+                <button onClick={() => setFloorPlan(null)}>Upload New Floor Plan</button>
+              </div>
+            )}
+          </div>
+        )}
+      </main>
     </div>
   )
 }

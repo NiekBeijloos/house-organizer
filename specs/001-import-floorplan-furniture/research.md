@@ -22,8 +22,8 @@
 
 ## Decision: Storage
 - Decision: LocalStorage for quick persistence; export/import JSON file option for offline backup and share.
-## Decision: User furniture import
-- Decision: Support JSON (preferred manifest) and CSV import formats for user-defined furniture sets. Perform client-side validation against a simple schema (id, name, footprintWidthMm, footprintDepthMm, optional icon/url, optional heightMm).
+- ## Decision: User furniture import
+- Decision: Support JSON (preferred manifest) and CSV import formats for user-defined furniture sets. Perform client-side validation against a simple schema (id, name, width_mm, depth_mm, optional imageUrl, optional height_mm).
 - Rationale: JSON is expressive and easy to validate; CSV provides interoperability with spreadsheets. Client-side validation avoids server dependencies and keeps the app offline-capable.
 - Persistence: Persist imported furniture sets in `localStorage` under the key `userFurnitureSets`. Provide explicit `Export` functionality to download the manifest for backup/share.
 - Alternatives considered: Remote upload to a server — rejected for MVP to keep the app local-first and simple.

@@ -153,8 +153,8 @@ components:
       properties:
         id: { type: string }
         name: { type: string }
-        footprintWidthMm: { type: number }
-        footprintDepthMm: { type: number }
+        width_mm: { type: number }
+        depth_mm: { type: number }
 
     PlacedItem:
       type: object
@@ -186,3 +186,13 @@ components:
           items:
             $ref: '#/components/schemas/FurnitureItem'
         importedAt: { type: string, format: date-time }
+    FurnitureCatalogUploadResponse:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        itemsImported: { type: integer }
+        errors:
+          type: array
+          items:
+            type: string

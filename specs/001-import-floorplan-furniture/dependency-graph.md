@@ -6,10 +6,10 @@ Phase dependencies (strict sequential order):
 
 Phase1 (Setup)
   → Phase2 (Foundational)
-    → Phase3 / US1 (Import Floor Plan)
-      → Phase4 / US2 (Import & Place Furniture)
+    → Phase3 / Screen A (Upload & Calibrate Scale)
+      → Phase4 / Screen B (Layout & Furniture Import)
         → Phase5 / US3 (Manipulate Furniture)
-          → Phase6 / US4 (Export & Snapshot)
+          → Phase6 / Screen C (Export & Snapshot)
             → Final: Polish & Cross-Cutting
 
 Notes:
@@ -19,4 +19,4 @@ Notes:
 
 Simple ASCII graph:
 
-Phase1 -> Phase2 -> US1 -> US2 -> US3 -> US4 -> Polish
+Phase1 -> Phase2 -> ScreenA -> ScreenB -> US3 -> ScreenC -> Polish

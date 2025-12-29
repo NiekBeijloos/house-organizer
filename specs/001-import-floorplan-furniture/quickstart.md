@@ -27,6 +27,8 @@ npm run dev
 - Open furniture library and drag an item onto the plan.
 - Move and rotate the item; export snapshot via `Export → PNG`.
 
+Notes: the editor uses three screens: (A) Upload & Scale — use pan/zoom for pixel-accurate reference point placement; (B) Layout & Furniture Import — drag items from the side-panel and continue to zoom/pan while editing; (C) Export — finalize and export snapshot and metadata.
+
 4b. Import custom furniture
 - Open `Library → Import` and select a JSON or CSV manifest file following the `public/furniture-template.*` format.
 - The app validates the manifest, reports any invalid records, and adds valid items to the library under "User Imports".
@@ -43,5 +45,5 @@ npm test
 Notes:
 - This feature is a frontend-only static SPA. Local persistence uses `localStorage` and file export/import.
 - The app is 2D-only; height is stored as metadata but not visualized.
- - Example manifests: `public/furniture-template.json` and `public/furniture-template.csv` are provided as templates. Imported manifests should include `id,name,footprintWidthMm,footprintDepthMm` at minimum.
+ - Example manifests: `public/furniture-template.json` and `public/furniture-template.csv` are provided as templates. Imported manifests should follow the documented JSON schema and include at minimum `id`, `name`, `width_mm`, and `depth_mm` (optional `height_mm`, `imageUrl`, `metadata`).
 ````

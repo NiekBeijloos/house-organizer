@@ -7,7 +7,7 @@
 
 ## Summary
 
-Implement a desktop-first static SPA that lets a single user import a floor-plan image, set an accurate scale, and place furniture items from a bundled library or user-provided furniture manifests (JSON/CSV). The app uses TypeScript + Vite + Preact, renders furniture footprints in 2D (SVG), persists layouts and user furniture locally, and provides export (PNG/PDF) and simple integration tests.
+Implement a desktop-first static SPA composed of three editor screens (Upload & Scale, Layout & Furniture Import, Export). The app lets a single user import a floor-plan image, set an accurate scale (pixel-accurate via zoomed reference points), import furniture catalogs (JSON/CSV), place and manipulate scaled furniture footprints, and export a visual snapshot plus placement metadata. The app uses TypeScript + Vite + Preact, renders furniture footprints in 2D (SVG), persists layouts and user furniture locally, and provides export (PNG/PDF) and integration tests.
 
 ## Technical Context
 
@@ -25,7 +25,7 @@ Technical Context entries are provided below (Language/Version, Primary Dependen
 **Constraints**: Offline-capable UI, minimal dependencies, bundle size kept small (<500KB gzipped target), follow constitution principles
 **Scale/Scope**: Single-user local app; MVP scoped to import→scale→place→rotate→export flow with a small furniture library (~50 items)
 
-**Import Formats & Validation**: Support JSON (preferred manifest format) and CSV import for user furniture sets. Validation performed client-side against a schema (id, name, footprintWidthMm, footprintDepthMm, optional icon/url). Invalid records are rejected with a user-visible error report.
+**Import Formats & Validation**: Support JSON (preferred manifest format) and CSV import for user furniture sets. Validation performed client-side against a documented JSON schema (minimum fields: `id`, `name`, `width_mm`, `depth_mm`; optional `height_mm`, `imageUrl`, `metadata`). Invalid records are rejected with a clear, human-readable error report and no partial imports.
 **Persistence Key**: User furniture sets persisted in `localStorage` under `userFurnitureSets` and available for re-use across sessions; support explicit `Export/Import` of manifest files for backup/share.
 **Renderer Notes**: SVG renderer will accept furniture items from both bundled and user-imported manifests; height retained as metadata only.
 
@@ -72,6 +72,8 @@ frontend/
 ├── src/
 │   ├── app/                # app entry, routing, top-level state
 │   ├── components/         # UI components (Canvas/SVG editor, controls)
+│   │   ├── screens/         # ScreenA (Upload & Scale), ScreenB (Layout & Import), ScreenC (Export)
+│   │   └── sidepanel/       # library list, drag-and-drop helpers
 │   ├── models/             # TypeScript interfaces and data transformations
 │   │   └── userFurniture/  # types and loaders for user furniture manifests
 │   ├── services/           # storage, import/export, scale math

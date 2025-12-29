@@ -15,10 +15,10 @@
 - FurnitureItem
   - id: string
   - name: string
-  - footprintWidthMm: number
-  - footprintDepthMm: number
-  - heightMm: number (metadata only; not visualized in MVP)
-  - icon: string (svg or raster URL)
+  - width_mm: number
+  - depth_mm: number
+  - height_mm: number (metadata only; not visualized in MVP)
+  - imageUrl: string (svg or raster URL)
   - tags: string[]
 
 - PlacedItem
@@ -49,7 +49,7 @@
 - `scaleFactor` must be a positive number when present.
 - `PlacedItem.widthPx` and `depthPx` are derived from the referenced `FurnitureItem` and the active `FloorPlan.scaleFactor`.
 - Coordinates (`xPx`, `yPx`) must be within floor plan bounds (0 ≤ x ≤ widthPx, 0 ≤ y ≤ heightPx).
-- Imported furniture items must include `footprintWidthMm` and `footprintDepthMm` as positive numbers. Optional `icon` URLs must be valid HTTP/HTTPS or data URLs.
+ - Imported furniture items must include `width_mm` and `depth_mm` as positive numbers. Optional `imageUrl` must be a valid HTTP/HTTPS or data URL.
 
 
 ## State Transitions

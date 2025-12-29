@@ -1,68 +1,166 @@
-import type { FurnitureItem, UserFurnitureSet } from '../../models/furniture'
+import type { FurnitureItem } from '../../models/furniture'
+import { validateFurnitureItem } from '../../models/furniture'
 
-export function validateFurnitureRecord(obj: any): { ok: boolean; errors?: string[] } {
-  const errors: string[] = []
-  if (!obj) return { ok: false, errors: ['empty record'] }
-  if (!obj.id) errors.push('missing id')
-  if (!obj.name) errors.push('missing name')
-  if (obj.footprintWidthMm == null || Number.isNaN(Number(obj.footprintWidthMm))) errors.push('invalid footprintWidthMm')
-  if (obj.footprintDepthMm == null || Number.isNaN(Number(obj.footprintDepthMm))) errors.push('invalid footprintDepthMm')
-  return { ok: errors.length === 0, errors: errors.length ? errors : undefined }
+export interface ValidationError {
+  line?: number
+  field?: string
+  message: string
 }
 
-export function parseJsonManifest(content: string, name = 'import'): { set?: UserFurnitureSet; errors?: string[] } {
-  try {
-    const parsed = JSON.parse(content)
-    const items: FurnitureItem[] = Array.isArray(parsed) ? parsed : parsed.items || []
-    const errors: string[] = []
-    const valid: FurnitureItem[] = []
-    items.forEach((it: any, idx: number) => {
-      const r = validateFurnitureRecord(it)
-      if (r.ok) valid.push({
-        id: String(it.id),
-        name: String(it.name),
-        footprintWidthMm: Number(it.footprintWidthMm),
-        footprintDepthMm: Number(it.footprintDepthMm),
-        heightMm: it.heightMm ? Number(it.heightMm) : undefined,
-        icon: it.icon
-      })
-      else errors.push(`item[${idx}]: ${r.errors!.join(', ')}`)
+export interface ValidationResult {
+  valid: boolean
+  errors: ValidationError[]
+  items: FurnitureItem[]
+}
+
+// Validate JSON manifest
+export function validateJSONManifest(jsonData: unknown): ValidationResult {
+  const errors: ValidationError[] = []
+  const items: FurnitureItem[] = []
+
+  if (!Array.isArray(jsonData)) {
+    errors.push({
+      message: 'JSON manifest must be an array of furniture items',
     })
-    if (errors.length) return { errors }
-    const set: UserFurnitureSet = { id: `${Date.now()}`, name, items: valid, importedAt: new Date().toISOString() }
-    return { set }
-  } catch (e: any) {
-    return { errors: [String(e.message || e)] }
+    return { valid: false, errors, items }
+  }
+
+  jsonData.forEach((item, index) => {
+    if (!validateFurnitureItem(item)) {
+      errors.push({
+        line: index + 1,
+        message: `Invalid furniture item at index ${index}: missing or invalid required fields (id, name, width_mm, depth_mm, height_mm, imageUrl, tags)`,
+      })
+    } else {
+      // Additional validation
+      if (item.width_mm <= 0 || item.depth_mm <= 0 || item.height_mm <= 0) {
+        errors.push({
+          line: index + 1,
+          message: `Invalid dimensions at index ${index}: width_mm, depth_mm, and height_mm must be positive numbers`,
+        })
+      } else if (
+        item.imageUrl &&
+        !item.imageUrl.match(/^(https?:\/\/|data:)/)
+      ) {
+        errors.push({
+          line: index + 1,
+          field: 'imageUrl',
+          message: `Invalid imageUrl at index ${index}: must be a valid HTTP/HTTPS or data URL`,
+        })
+      } else {
+        items.push(item)
+      }
+    }
+  })
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    items,
   }
 }
 
-export function parseCsvManifest(content: string, name = 'import'): { set?: UserFurnitureSet; errors?: string[] } {
-  // very small CSV parser: header line then rows
-  const lines = content.split(/\r?\n/).map(l => l.trim()).filter(Boolean)
-  if (lines.length < 2) return { errors: ['CSV must contain header and at least one row'] }
-  const header = lines[0].split(',').map(h => h.trim())
-  const items: any[] = []
-  const errors: string[] = []
-  for (let i = 1; i < lines.length; i++) {
-    const cols = lines[i].split(',')
-    const obj: any = {}
-    for (let j = 0; j < header.length; j++) {
-      obj[header[j]] = cols[j] ? cols[j].trim() : ''
-    }
-    const r = validateFurnitureRecord(obj)
-    if (r.ok) items.push(obj)
-    else errors.push(`row ${i}: ${r.errors!.join(', ')}`)
+// Parse and validate CSV manifest
+export function validateCSVManifest(csvText: string): ValidationResult {
+  const errors: ValidationError[] = []
+  const items: FurnitureItem[] = []
+
+  const lines = csvText.split('\n').filter((line) => line.trim() !== '')
+
+  if (lines.length === 0) {
+    errors.push({ message: 'CSV file is empty' })
+    return { valid: false, errors, items }
   }
-  if (errors.length) return { errors }
-  // map to FurnitureItem
-  const valid = items.map((it: any) => ({
-    id: String(it.id),
-    name: String(it.name),
-    footprintWidthMm: Number(it.footprintWidthMm),
-    footprintDepthMm: Number(it.footprintDepthMm),
-    heightMm: it.heightMm ? Number(it.heightMm) : undefined,
-    icon: it.icon
-  }))
-  const set: UserFurnitureSet = { id: `${Date.now()}`, name, items: valid, importedAt: new Date().toISOString() }
-  return { set }
+
+  // Parse header
+  const header = lines[0].split(',').map((h) => h.trim())
+  const requiredFields = ['id', 'name', 'width_mm', 'depth_mm', 'height_mm', 'imageUrl', 'tags']
+
+  const missingFields = requiredFields.filter((field) => !header.includes(field))
+  if (missingFields.length > 0) {
+    errors.push({
+      line: 1,
+      message: `Missing required fields in CSV header: ${missingFields.join(', ')}`,
+    })
+    return { valid: false, errors, items }
+  }
+
+  // Parse data rows
+  for (let i = 1; i < lines.length; i++) {
+    const line = lines[i]
+    const values = line.split(',').map((v) => v.trim())
+
+    if (values.length !== header.length) {
+      errors.push({
+        line: i + 1,
+        message: `Row ${i + 1} has ${values.length} columns, expected ${header.length}`,
+      })
+      continue
+    }
+
+    const item: Partial<FurnitureItem> = {}
+    header.forEach((field, index) => {
+      const value = values[index]
+
+      if (field === 'width_mm' || field === 'depth_mm' || field === 'height_mm') {
+        item[field] = parseFloat(value)
+      } else if (field === 'tags') {
+        item[field] = value.split(';').map((t) => t.trim())
+      } else {
+        item[field as keyof FurnitureItem] = value as never
+      }
+    })
+
+    if (!validateFurnitureItem(item)) {
+      errors.push({
+        line: i + 1,
+        message: `Invalid furniture item at row ${i + 1}: missing or invalid required fields`,
+      })
+    } else if (item.width_mm! <= 0 || item.depth_mm! <= 0 || item.height_mm! <= 0) {
+      errors.push({
+        line: i + 1,
+        message: `Invalid dimensions at row ${i + 1}: width_mm, depth_mm, and height_mm must be positive numbers`,
+      })
+    } else if (item.imageUrl && !item.imageUrl.match(/^(https?:\/\/|data:)/)) {
+      errors.push({
+        line: i + 1,
+        field: 'imageUrl',
+        message: `Invalid imageUrl at row ${i + 1}: must be a valid HTTP/HTTPS or data URL`,
+      })
+    } else {
+      items.push(item as FurnitureItem)
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    items,
+  }
+}
+
+// Import furniture from file
+export async function importFurnitureFromFile(file: File): Promise<ValidationResult> {
+  const text = await file.text()
+
+  if (file.name.endsWith('.json')) {
+    try {
+      const jsonData = JSON.parse(text)
+      return validateJSONManifest(jsonData)
+    } catch (error) {
+      return {
+        valid: false,
+        errors: [{ message: `Invalid JSON: ${(error as Error).message}` }],
+        items: [],
+      }
+    }
+  } else if (file.name.endsWith('.csv')) {
+    return validateCSVManifest(text)
+  } else {
+    return {
+      valid: false,
+      errors: [{ message: 'Unsupported file format. Please use .json or .csv' }],
+      items: [],
+    }
+  }
 }

@@ -1,24 +1,38 @@
+# Dependencies
 node_modules/
-frontend/node_modules/
+.pnpm-store/
+
+# Build outputs
 dist/
 build/
+out/
+
+# Environment variables
 .env
 .env.local
 .env.*.local
-.pnpm-store/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
 .DS_Store
 Thumbs.db
-.vscode/
-.idea/
+
+# Logs
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Testing
 coverage/
-/.pnp/
+
+# Misc
 *.tsbuildinfo
-*.lock
-/.cache/
-/.turbo/
-*.tmp
-__pycache__/
-*.pyc
-/.terraform/
-/.venv/
+.cache/
