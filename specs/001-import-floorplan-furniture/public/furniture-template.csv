@@ -1,0 +1,3 @@
+id,name,footprintWidthMm,footprintDepthMm,heightMm,icon
+chair-001,Dining Chair,450,450,900,icons/chair.svg
+sofa-001,2-seater Sofa,1500,900,800,icons/sofa.svg

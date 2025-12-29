@@ -1,0 +1,188 @@
+openapi: 3.0.3
+info:
+  title: House Organizer (Feature: Import Floorplan & Furniture) - Contracts
+  version: 0.1.0
+servers:
+  - url: https://example.local - placeholder
+paths:
+  /floorplans:
+    post:
+      summary: Upload a floor plan image
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                name:
+                  type: string
+      responses:
+        '201':
+          description: FloorPlan created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FloorPlan'
+
+  /floorplans/{id}/scale:
+    post:
+      summary: Set scale for a floor plan using two reference points and real-world distance
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pointA: { $ref: '#/components/schemas/Point' }
+                pointB: { $ref: '#/components/schemas/Point' }
+                realWorldDistanceMm: { type: number }
+      responses:
+        '200':
+          description: Scale applied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FloorPlan'
+
+  /furniture:
+    get:
+      summary: List predefined furniture items
+      responses:
+        '200':
+          description: Furniture list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FurnitureItem'
+    post:
+      summary: Import a furniture manifest (JSON or CSV)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                name:
+                  type: string
+      responses:
+        '201':
+          description: Imported furniture set created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserFurnitureSet'
+
+  /layouts:
+    post:
+      summary: Create a layout (place items)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Layout'
+      responses:
+        '201':
+          description: Layout created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Layout'
+
+  /layouts/{id}/export:
+    post:
+      summary: Export layout snapshot (PNG/PDF)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                format:
+                  type: string
+                  enum: [png, pdf]
+      responses:
+        '200':
+          description: Exported file
+          content:
+            application/octet-stream: {}
+
+components:
+  schemas:
+    Point:
+      type: object
+      properties:
+        xPx: { type: number }
+        yPx: { type: number }
+
+    FloorPlan:
+      type: object
+      properties:
+        id: { type: string }
+        sourceImage: { type: string }
+        widthPx: { type: integer }
+        heightPx: { type: integer }
+        scaleFactor: { type: number, nullable: true }
+
+    FurnitureItem:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        footprintWidthMm: { type: number }
+        footprintDepthMm: { type: number }
+
+    PlacedItem:
+      type: object
+      properties:
+        id: { type: string }
+        furnitureId: { type: string }
+        xPx: { type: number }
+        yPx: { type: number }
+        rotationDeg: { type: number }
+
+    Layout:
+      type: object
+      properties:
+        id: { type: string }
+        floorPlanId: { type: string }
+        placedItems:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlacedItem'
+
+    UserFurnitureSet:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        sourceFile: { type: string }
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FurnitureItem'
+        importedAt: { type: string, format: date-time }

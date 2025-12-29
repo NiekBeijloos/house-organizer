@@ -1,0 +1,47 @@
+````markdown
+# Quickstart: Import Floorplan & Furniture (local dev)
+
+Prereq: Node.js 18+ and `pnpm` or `npm` installed.
+
+1. Install dependencies
+
+```bash
+pnpm install
+# or
+npm install
+```
+
+2. Start dev server
+
+```bash
+pnpm dev
+# or
+npm run dev
+```
+
+3. Open app in browser (typically http://localhost:5173)
+
+4. Try the primary flow
+- Upload a floor-plan image (`File → Upload`).
+- Set scale: click two reference points on the image and enter the real-world distance.
+- Open furniture library and drag an item onto the plan.
+- Move and rotate the item; export snapshot via `Export → PNG`.
+
+4b. Import custom furniture
+- Open `Library → Import` and select a JSON or CSV manifest file following the `public/furniture-template.*` format.
+- The app validates the manifest, reports any invalid records, and adds valid items to the library under "User Imports".
+- Imported sets persist in `localStorage` and are available across sessions; use `Library → Export` to download the manifest.
+
+5. Run tests
+
+```bash
+pnpm test
+# or
+npm test
+```
+
+Notes:
+- This feature is a frontend-only static SPA. Local persistence uses `localStorage` and file export/import.
+- The app is 2D-only; height is stored as metadata but not visualized.
+ - Example manifests: `public/furniture-template.json` and `public/furniture-template.csv` are provided as templates. Imported manifests should include `id,name,footprintWidthMm,footprintDepthMm` at minimum.
+````

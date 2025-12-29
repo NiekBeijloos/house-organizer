@@ -1,0 +1,18 @@
+[
+  {
+    "id": "chair-001",
+    "name": "Dining Chair",
+    "footprintWidthMm": 450,
+    "footprintDepthMm": 450,
+    "heightMm": 900,
+    "icon": "icons/chair.svg"
+  },
+  {
+    "id": "sofa-001",
+    "name": "2-seater Sofa",
+    "footprintWidthMm": 1500,
+    "footprintDepthMm": 900,
+    "heightMm": 800,
+    "icon": "icons/sofa.svg"
+  }
+]
