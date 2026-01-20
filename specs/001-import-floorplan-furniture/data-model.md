@@ -17,9 +17,16 @@
   - name: string
   - width_mm: number
   - depth_mm: number
+  - shape: string ("rect" | "round" | "L"; default "rect")
+  - shapeConfig?: LShapeConfig (required when `shape = "L"`; omitted for `rect` and `round`)
   - height_mm: number (metadata only; not visualized in MVP)
   - imageUrl: string (svg or raster URL)
   - tags: string[]
+
+- LShapeConfig
+  - shape: "L"
+  - vertical_leg: { width: number, height: number }
+  - horizontal_leg: { width: number, height: number }
 
 - PlacedItem
   - id: string (uuid)
@@ -50,6 +57,13 @@
 - `PlacedItem.widthPx` and `depthPx` are derived from the referenced `FurnitureItem` and the active `FloorPlan.scaleFactor`.
 - Coordinates (`xPx`, `yPx`) must be within floor plan bounds (0 ≤ x ≤ widthPx, 0 ≤ y ≤ heightPx).
  - Imported furniture items must include `width_mm` and `depth_mm` as positive numbers. Optional `imageUrl` must be a valid HTTP/HTTPS or data URL.
+ - If `shape` is `round`, `width_mm` and `depth_mm` are interpreted as the ellipse diameters (x and y). A circle is represented by `width_mm == depth_mm`.
+ - If `shapeConfig.shape` is `"L"`, the following must hold:
+   - `vertical_leg.width` > 0, `vertical_leg.height` > 0
+   - `horizontal_leg.width` > 0, `horizontal_leg.height` > 0
+   - `vertical_leg.height` >= `horizontal_leg.height` (horizontal leg thickness fits within vertical height)
+   - `horizontal_leg.width` >= `vertical_leg.width` (vertical leg thickness fits within horizontal width)
+   - The outer bounds of the footprint are derived as `outerWidth = horizontal_leg.width`, `outerHeight = vertical_leg.height`.
 
 
 ## State Transitions

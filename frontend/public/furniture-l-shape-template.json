@@ -1,0 +1,62 @@
+[
+  {
+    "id": "l-couch-sectional-1",
+    "name": "L-Shaped Sectional Couch",
+    "width_mm": 3000,
+    "depth_mm": 2500,
+    "height_mm": 850,
+    "shape": "L",
+    "shapeConfig": {
+      "vertical_leg": {
+        "width": 900,
+        "height": 2500
+      },
+      "horizontal_leg": {
+        "width": 3000,
+        "height": 900
+      }
+    },
+    "imageUrl": "https://example.com/l-couch.png",
+    "tags": ["living-room", "seating", "sectional"]
+  },
+  {
+    "id": "l-couch-compact-1",
+    "name": "Compact L-Shaped Couch",
+    "width_mm": 2400,
+    "depth_mm": 1800,
+    "height_mm": 800,
+    "shape": "L",
+    "shapeConfig": {
+      "vertical_leg": {
+        "width": 750,
+        "height": 1800
+      },
+      "horizontal_leg": {
+        "width": 2400,
+        "height": 750
+      }
+    },
+    "imageUrl": "https://example.com/compact-l-couch.png",
+    "tags": ["apartment", "small-space", "seating"]
+  },
+  {
+    "id": "l-desk-workstation-1",
+    "name": "L-Shaped Office Desk",
+    "width_mm": 1800,
+    "depth_mm": 1500,
+    "height_mm": 750,
+    "shape": "L",
+    "shapeConfig": {
+      "vertical_leg": {
+        "width": 600,
+        "height": 1500
+      },
+      "horizontal_leg": {
+        "width": 1800,
+        "height": 600
+      }
+    },
+    "imageUrl": "https://example.com/l-desk.png",
+    "tags": ["office", "workspace", "desk"]
+  }
+]

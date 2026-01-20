@@ -57,13 +57,23 @@ description: "Generated tasks for Import Floorplan & Furniture feature"
 
 **Independent Test**: Import a JSON catalog with known item dimensions, place a furniture item on the plan, and verify the displayed footprint matches expected size within ±3%.
 
-- [ ] T014 [US2] Implement side-panel `FurnitureLibrary` component in `frontend/src/components/sidepanel/FurnitureLibrary.tsx` (list imported items and support drag source)
-- [ ] T015 [US2] Implement placement service logic in `frontend/src/services/placement.ts` (compute px sizes from mm using provided `scale` service API and expose placement APIs)
-- [ ] T016 [US2] Implement Screen B placement UI in `frontend/src/components/screens/ScreenB_PlacementTool.tsx` (drop targets, zoom-aware placement, live coordinates)
-- [ ] T017 [US2] Add unit tests for placement math in `frontend/tests/unit/placement.spec.ts`
-- [ ] T018 [US2] Add integration test for import + place flow in `frontend/tests/integration/import_place.spec.ts` (cover JSON manifest import, drag-drop, and footprint size assertion)
- - [ ] T030 [US2] Integrate Screen B features into the main app by importing new screen components into `frontend/src/app/main.tsx` and ensure they consume the `scale` and `storage` service interfaces provided by Screen A
- - [ ] T039 [US2] Run Screen B sanity check in `frontend/`: start app and run placement unit tests; confirm placement UI loads and placement math tests pass (`pnpm install && pnpm test -- tests/unit/placement.spec.ts`)
+- [X] T014 [US2] Implement side-panel `FurnitureLibrary` component in `frontend/src/components/sidepanel/FurnitureLibrary.tsx` (display imported furniture sets with name, item count, and delete option; items are draggable from the library onto the floorplan; validate that all furniture items have required fields)
+- [X] T015 [US2] Implement placement service logic in `frontend/src/services/placement.ts` (compute px sizes from mm using provided `scale` service API and expose placement APIs)
+- [X] T016 [US2] Implement Screen B placement UI in `frontend/src/components/screens/ScreenB_PlacementTool.tsx` (drop targets with drag preview showing dimensions, zoom-aware placement, live coordinates, placed items rendered as semi-transparent overlays with borders, placement statistics counter)
+- [X] T052 [US2] Ensure placed items + drag preview scale/translate with floorplan pan/zoom (share the same zoom transform so furniture doesn't stay fixed-size when zooming) in `frontend/src/components/screens/ScreenA_FloorplanCanvas.tsx` and `frontend/src/components/screens/ScreenB_PlacementTool.tsx`
+- [X] T017 [US2] Add unit tests for placement math in `frontend/tests/unit/placement.spec.ts`
+- [X] T018 [US2] Add integration test for import + place flow in `frontend/tests/integration/import_place.spec.ts` (cover JSON manifest import, drag-drop, footprint size assertion, and template validation with tests/integration/template_validation.spec.ts)
+- [X] T030 [US2] Integrate Screen B features into the main app by importing new screen components into `frontend/src/app/main.tsx` and ensure they consume the `scale` and `storage` service interfaces provided by Screen A
+- [X] T039 [US2] Run Screen B sanity check in `frontend/`: start app and run placement unit tests; confirm placement UI loads and placement math tests pass (`pnpm install && pnpm test -- tests/unit/placement.spec.ts`)
+- [X] T043 [US2] Update furniture schema + import validation to support explicit `shape` types (`rect` | `round` | `L`) and require `shapeConfig` only when `shape: "L"` (`frontend/src/models/furniture.ts`, `frontend/src/services/imports/manifest.ts`)
+- [X] T044 [US2] Implement `shape: "L"` footprint rendering from `shapeConfig` (union of `vertical_leg` and `horizontal_leg`) in Screen B (`frontend/src/services/placement.ts`, `frontend/src/components/screens/ScreenB_PlacementTool.tsx`)
+- [X] T045 [US2] Add unit tests for `shape: "L"` geometry + `shapeConfig` validation (`frontend/tests/unit/placement.spec.ts`)
+- [X] T046 [US2] Add an integration test that imports a `shape: "L"` furniture item with `shapeConfig`, places it, and asserts outer bounds within ±3% (`frontend/tests/integration/import_place.spec.ts`)
+- [X] T047 [US2] Implement `shape: "round"` footprint rendering (ellipse using `width_mm`/`depth_mm` as diameters) in Screen B (`frontend/src/services/placement.ts`, `frontend/src/components/screens/ScreenB_PlacementTool.tsx`)
+- [X] T048 [US2] Add unit tests for `shape: "round"` geometry + validation (`frontend/tests/unit/placement.spec.ts`)
+- [X] T049 [US2] Add an integration test that imports a `shape: "round"` furniture item, places it, and asserts outer bounds within ±3% (`frontend/tests/integration/import_place.spec.ts`)
+- [X] T050 [US2] Update furniture template fixtures to match the `shape`/`shapeConfig` schema (`frontend/public/furniture-template.json`, `frontend/public/furniture-l-shape-template.json`)
+- [X] T051 [US2] Update template validation integration test for the new schema (`frontend/tests/integration/template_validation.spec.ts`)
 
 ---
 
@@ -71,15 +81,17 @@ description: "Generated tasks for Import Floorplan & Furniture feature"
 
 **Goal**: Enable moving, rotating, and nudging placed furniture items to explore layouts.
 
-**Independent Test**: Place an item, rotate it 90°, and assert bounding box updates and footprint remains correct.
+**Independent Test**: Place an item, select it, drag it to a new location, rotate it 90° via the rotate control, and assert bounding box updates and footprint remains correct.
 
-- [ ] T019 [US3] Implement placed item component with move/drag handlers in `frontend/src/components/PlacedItem.tsx`
-- [ ] T020 [US3] Implement rotation controls and transform logic in `frontend/src/services/transform.ts`
-- [ ] T021 [US3] Add unit tests for rotation & transform math in `frontend/tests/unit/rotation.spec.ts`
-- [ ] T022 [US3] Add integration test for move + rotate in `frontend/tests/integration/move_rotate.spec.ts`
+- [X] T019 [US3] Implement placed item component with selection + drag-to-move handlers (preserve grab point during drag - no jumping; calculate drag offset in image coordinates accounting for zoom/pan) in `frontend/src/components/PlacedItem.tsx`
+- [X] T020 [US3] Implement rotation control (rotate icon shown when selected; rotate around center point using `transformOrigin: 'center center'` so furniture spins in place naturally) and transform logic in `frontend/src/services/transform.ts`
+- [X] T021 [US3] Add unit tests for rotation & transform math in `frontend/tests/unit/rotation.spec.ts`
+- [X] T022 [US3] Add integration test for select + drag-move + rotate in `frontend/tests/integration/move_rotate.spec.ts`
 
- - [ ] T031 [US3] Integrate US3 UI and services into `frontend/src/app/main.tsx` and ensure `PlacedItem.tsx` and transform services are wired and consume placement outputs
- - [ ] T040 [US3] Run Phase 5 (US3) sanity check in `frontend/`: start app and run rotation/transform unit tests; confirm UI interactions load without runtime errors (`pnpm install && pnpm test -- tests/unit/rotation.spec.ts`)
+- [X] T031 [US3] Integrate US3 UI and services into `frontend/src/app/main.tsx` and ensure `PlacedItem.tsx` and transform services are wired and consume placement outputs
+- [X] T053 [US3] Render placed furniture as interactive components (not static overlays): click to select, drag to move (furniture stays under cursor - no offset jumping), show rotate icon when selected (rotates around center), click floorplan background to deselect (onClick on canvas-drop-zone with target.closest('.placed-item') check, PlacedItem without stopPropagation to allow clicks to bubble), auto-select newly placed items on drop; wire `PlacedItemComponent` into Screen B in `frontend/src/components/screens/ScreenB_PlacementTool.tsx` and update selection/move/rotate state in `frontend/src/app/main.tsx`
+- [X] T054 [US3] Extend the move/rotate integration coverage to manipulate an item after placing it on Screen B (select, drag without jumping + rotate around center while zoomed, deselect by clicking canvas background via target.closest check) in `frontend/tests/integration/move_rotate.spec.ts`
+- [X] T040 [US3] Run Phase 5 (US3) sanity check in `frontend/`: start app and run rotation/transform unit tests; confirm UI interactions load without runtime errors (`pnpm install && pnpm test -- tests/unit/rotation.spec.ts`)
 
 ---
 
@@ -92,19 +104,19 @@ description: "Generated tasks for Import Floorplan & Furniture feature"
 - [ ] T023 [US4] Implement export snapshot service in `frontend/src/services/export.ts` and UI `frontend/src/components/ExportButton.tsx`
 - [ ] T024 [US4] Add integration test for export snapshot in `frontend/tests/integration/export.spec.ts`
 
- - [ ] T032 [US4] Integrate US4 export UI (`ExportButton.tsx`) and service `frontend/src/services/export.ts` into `frontend/src/app/main.tsx` ensuring it consumes layout and scale interfaces
- - [ ] T041 [US4] Run Phase 6 (US4) sanity check in `frontend/`: start app and run export integration test; confirm generated snapshot matches viewport and no runtime errors (`pnpm install && pnpm test -- tests/integration/export.spec.ts`)
+- [ ] T032 [US4] Integrate US4 export UI (`ExportButton.tsx`) and service `frontend/src/services/export.ts` into `frontend/src/app/main.tsx` ensuring it consumes layout and scale interfaces
+- [ ] T041 [US4] Run Phase 6 (US4) sanity check in `frontend/`: start app and run export integration test; confirm generated snapshot matches viewport and no runtime errors (`pnpm install && pnpm test -- tests/integration/export.spec.ts`)
 
 ---
 
 ## Final Phase: Polish & Cross-Cutting Concerns
 
-- [P] - [ ] T025 Update `specs/001-import-floorplan-furniture/quickstart.md` with implementation-run instructions and any updated dev steps
-- [P] - [ ] T026 Add accessibility guidelines for interactive components in `frontend/src/components/README_ACCESSIBILITY.md`
-- [P] - [ ] T027 Add `scripts` for lint/test/format in `frontend/package.json` and verify `pnpm test`/`pnpm dev` commands
+- [ ] T025 [P] Update `specs/001-import-floorplan-furniture/quickstart.md` with implementation-run instructions and any updated dev steps
+- [ ] T026 [P] Add accessibility guidelines for interactive components in `frontend/src/components/README_ACCESSIBILITY.md`
+- [ ] T027 [P] Add `scripts` for lint/test/format in `frontend/package.json` and verify `pnpm test`/`pnpm dev` commands
 
- - [ ] T033 Integrate Final Phase polish artifacts into the main app: link `README_ACCESSIBILITY.md` from `frontend/src/components/` and ensure quickstart is referenced from `frontend/README.md`
- - [ ] T042 Run Final Phase sanity check in `frontend/`: execute full integration smoke (install, start, run core integration tests) and confirm no runtime failures (`pnpm install && pnpm test && pnpm dev`)
+- [ ] T033 Integrate Final Phase polish artifacts into the main app: link `README_ACCESSIBILITY.md` from `frontend/src/components/` and ensure quickstart is referenced from `frontend/README.md`
+- [ ] T042 Run Final Phase sanity check in `frontend/`: execute full integration smoke (install, start, run core integration tests) and confirm no runtime failures (`pnpm install && pnpm test && pnpm dev`)
 
 ---
 

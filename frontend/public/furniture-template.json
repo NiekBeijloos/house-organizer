@@ -1,0 +1,123 @@
+[
+  {
+    "id": "sofa-modern-1",
+    "name": "Modern 3-Seat Sofa",
+    "width_mm": 2100,
+    "depth_mm": 900,
+    "height_mm": 850,
+    "shape": "rect",
+    "imageUrl": "https://via.placeholder.com/150x100?text=Sofa",
+    "tags": ["living-room", "seating"]
+  },
+  {
+    "id": "coffee-table-1",
+    "name": "Coffee Table",
+    "width_mm": 1200,
+    "depth_mm": 600,
+    "height_mm": 450,
+    "shape": "rect",
+    "imageUrl": "https://via.placeholder.com/150x100?text=Table",
+    "tags": ["living-room", "table"]
+  },
+  {
+    "id": "armchair-1",
+    "name": "Accent Armchair",
+    "width_mm": 800,
+    "depth_mm": 850,
+    "height_mm": 900,
+    "shape": "round",
+    "imageUrl": "https://via.placeholder.com/150x100?text=Chair",
+    "tags": ["living-room", "seating"]
+  },
+  {
+    "id": "dining-table-1",
+    "name": "Dining Table (6-person)",
+    "width_mm": 1800,
+    "depth_mm": 900,
+    "height_mm": 750,
+    "shape": "rect",
+    "imageUrl": "https://via.placeholder.com/150x100?text=Dining",
+    "tags": ["dining-room", "table"]
+  },
+  {
+    "id": "dining-chair-1",
+    "name": "Dining Chair",
+    "width_mm": 500,
+    "depth_mm": 500,
+    "height_mm": 900,
+    "shape": "rect",
+    "imageUrl": "https://via.placeholder.com/150x100?text=Chair",
+    "tags": ["dining-room", "seating"]
+  },
+  {
+    "id": "bed-queen-1",
+    "name": "Queen Bed",
+    "width_mm": 1600,
+    "depth_mm": 2000,
+    "height_mm": 500,
+    "shape": "rect",
+    "imageUrl": "https://via.placeholder.com/150x100?text=Bed",
+    "tags": ["bedroom", "bed"]
+  },
+  {
+    "id": "nightstand-1",
+    "name": "Nightstand",
+    "width_mm": 500,
+    "depth_mm": 400,
+    "height_mm": 550,
+    "shape": "rect",
+    "imageUrl": "https://via.placeholder.com/150x100?text=Table",
+    "tags": ["bedroom", "storage"]
+  },
+  {
+    "id": "desk-1",
+    "name": "Office Desk",
+    "width_mm": 1400,
+    "depth_mm": 700,
+    "height_mm": 750,
+    "shape": "rect",
+    "imageUrl": "https://via.placeholder.com/150x100?text=Desk",
+    "tags": ["office", "table"]
+  },
+  {
+    "id": "bookshelf-1",
+    "name": "Bookshelf",
+    "width_mm": 800,
+    "depth_mm": 400,
+    "height_mm": 1800,
+    "shape": "rect",
+    "imageUrl": "https://via.placeholder.com/150x100?text=Shelf",
+    "tags": ["office", "storage"]
+  },
+  {
+    "id": "tv-stand-1",
+    "name": "TV Stand",
+    "width_mm": 1500,
+    "depth_mm": 450,
+    "height_mm": 500,
+    "shape": "rect",
+    "imageUrl": "https://via.placeholder.com/150x100?text=TV",
+    "tags": ["living-room", "media"]
+  },
+  {
+    "id": "l-sofa-1",
+    "name": "L-Shaped Couch",
+    "width_mm": 2600,
+    "depth_mm": 2000,
+    "height_mm": 850,
+    "shape": "L",
+    "shapeConfig": {
+      "shape": "L",
+      "vertical_leg": {
+        "width": 900,
+        "height": 2000
+      },
+      "horizontal_leg": {
+        "width": 2600,
+        "height": 900
+      }
+    },
+    "imageUrl": "https://via.placeholder.com/150x100?text=L-Sofa",
+    "tags": ["living-room", "seating"]
+  }
+]

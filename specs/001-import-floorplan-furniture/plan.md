@@ -7,40 +7,31 @@
 
 ## Summary
 
-Implement a desktop-first static SPA composed of three editor screens (Upload & Scale, Layout & Furniture Import, Export). The app lets a single user import a floor-plan image, set an accurate scale (pixel-accurate via zoomed reference points), import furniture catalogs (JSON/CSV), place and manipulate scaled furniture footprints, and export a visual snapshot plus placement metadata. The app uses TypeScript + Vite + Preact, renders furniture footprints in 2D (SVG), persists layouts and user furniture locally, and provides export (PNG/PDF) and integration tests.
+[Extract from feature spec: primary requirement + technical approach from research]
 
 ## Technical Context
 
-<!-- Technical Context note -->
-Technical Context entries are provided below (Language/Version, Primary Dependencies, Storage, Testing, Target Platform, etc.). Keep this section up-to-date when design choices change; no additional ACTION is required here for the current plan.
+<!--
+  ACTION REQUIRED: Replace the content in this section with the technical details
+  for the project. The structure here is presented in advisory capacity to guide
+  the iteration process.
+-->
 
-**Language/Version**: TypeScript 5.x (compile to ES2022) — chosen for safer typing and maintainability
-**Primary Dependencies**: Vite (dev tooling), React (minimal UI) OR Preact (lightweight) — Preact preferred for minimal bundle
-**Storage**: Local (localStorage + optional file export/import for layouts); no server DB required for MVP
-**Testing**: Vitest for unit tests; Playwright or Cypress optional for integration/E2E (integration tests required)
-**Target Platform**: Modern desktop browsers (Chromium-based, Firefox); mobile considered later
-**Mobile Support**: Not required for MVP — the app is desktop-first and does not need full mobile optimization for initial release.
-**Project Type**: Single-page static web application (frontend-only)
-**Performance Goals**: Interactive transforms at ~60fps for typical scenes; support images up to ~20MP with graceful downscale recommendations
-**Constraints**: Offline-capable UI, minimal dependencies, bundle size kept small (<500KB gzipped target), follow constitution principles
-**Scale/Scope**: Single-user local app; MVP scoped to import→scale→place→rotate→export flow with a small furniture library (~50 items)
-
-**Import Formats & Validation**: Support JSON (preferred manifest format) and CSV import for user furniture sets. Validation performed client-side against a documented JSON schema (minimum fields: `id`, `name`, `width_mm`, `depth_mm`; optional `height_mm`, `imageUrl`, `metadata`). Invalid records are rejected with a clear, human-readable error report and no partial imports.
-**Persistence Key**: User furniture sets persisted in `localStorage` under `userFurnitureSets` and available for re-use across sessions; support explicit `Export/Import` of manifest files for backup/share.
-**Renderer Notes**: SVG renderer will accept furniture items from both bundled and user-imported manifests; height retained as metadata only.
+**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]  
+**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]  
+**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]  
+**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]  
+**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: [single/web/mobile - determines source structure]  
+**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]  
+**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]  
+**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
 
 ## Constitution Check
+
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-Result: PASS — No constitution violations found.
-
-Justification:
-- Simplicity & Minimalism: The feature is implemented as a single static frontend SPA with minimal dependencies (Vite + Preact), keeping bundle size and complexity low.
-- SOLID Design: TypeScript typing and modular structure (models/services/components) support small, single-purpose modules.
-- Test-First & Automated Tests: Plan mandates unit tests (Vitest) and integration tests for primary flows; CI gates will enforce test and lint passes.
-- Code Review & Quality Gates: No external services or infra changes introduced; PRs will follow existing CI gates defined in the constitution.
-
-No gates require exceptions or further justification.
+[Gates determined based on constitution file]
 
 ## Project Structure
 
@@ -57,38 +48,57 @@ specs/[###-feature]/
 ```
 
 ### Source Code (repository root)
-
-The project is a frontend-only static single-page application. Implement as a single `frontend/` project; there is no backend required for the MVP.
-
-**Structure Decision**: Implement as a single frontend project in `frontend/`.
-
-Selected structure (concrete):
+<!--
+  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
+  for this feature. Delete unused options and expand the chosen structure with
+  real paths (e.g., apps/admin, packages/something). The delivered plan must
+  not include Option labels.
+-->
 
 ```text
-frontend/
-├── package.json
-├── vite.config.ts
-├── public/                 # static assets (icons, sample floorplans); include furniture import templates
-├── src/
-│   ├── app/                # app entry, routing, top-level state
-│   ├── components/         # UI components (Canvas/SVG editor, controls)
-│   │   ├── screens/         # ScreenA (Upload & Scale), ScreenB (Layout & Import), ScreenC (Export)
-│   │   └── sidepanel/       # library list, drag-and-drop helpers
-│   ├── models/             # TypeScript interfaces and data transformations
-│   │   └── userFurniture/  # types and loaders for user furniture manifests
-│   ├── services/           # storage, import/export, scale math
-│   ├── services/imports/   # import/validation helpers for JSON/CSV furniture manifests
-│   └── assets/             # bundled images/icons
-├── tests/
-│   ├── unit/               # Vitest unit tests
-│   └── integration/        # Playwright/Cypress integration tests
-└── README.md
+# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
+src/
+├── models/
+├── services/
+├── cli/
+└── lib/
 
-# Notes:
-- Build scripts and lint/test commands live in `frontend/package.json` and are exposed via top-level npm scripts where appropriate.
-- Public templates: include `public/furniture-template.json` and `public/furniture-template.csv` as examples for users to author custom manifests.
+tests/
+├── contract/
+├── integration/
+└── unit/
+
+# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
+backend/
+├── src/
+│   ├── models/
+│   ├── services/
+│   └── api/
+└── tests/
+
+frontend/
+├── src/
+│   ├── components/
+│   ├── pages/
+│   └── services/
+└── tests/
+
+# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
+api/
+└── [same as backend above]
+
+ios/ or android/
+└── [platform-specific structure: feature modules, UI flows, platform tests]
 ```
+
+**Structure Decision**: [Document the selected structure and reference the real
+directories captured above]
 
 ## Complexity Tracking
 
-No constitution violations were identified during the design choices above. No complexity tracking entries required.
+> **Fill ONLY if Constitution Check has violations that must be justified**
+
+| Violation | Why Needed | Simpler Alternative Rejected Because |
+|-----------|------------|-------------------------------------|
+| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
+| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |

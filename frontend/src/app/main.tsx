@@ -4,8 +4,11 @@ import './style.css'
 import { ScreenAFloorplanUploader } from '../components/screens/ScreenA_FloorplanUploader'
 import { ScreenAFloorplanCanvas } from '../components/screens/ScreenA_FloorplanCanvas'
 import { ScreenAScaleCalibration } from '../components/screens/ScreenA_ScaleCalibration'
+import { ScreenBPlacementTool } from '../components/screens/ScreenB_PlacementTool'
+import { FurnitureLibrary } from '../components/sidepanel/FurnitureLibrary'
 import { storageService } from '../services/storage'
-import type { FloorPlan } from '../models/floorplan'
+import type { FloorPlan, PlacedItem } from '../models/floorplan'
+import type { FurnitureItem, UserFurnitureSet } from '../models/furniture'
 
 function App() {
   const [floorPlan, setFloorPlan] = useState<FloorPlan | null>(null)
@@ -13,6 +16,12 @@ function App() {
   const [calibrationPoint1, setCalibrationPoint1] = useState<{ xPx: number; yPx: number } | null>(null)
   const [calibrationPoint2, setCalibrationPoint2] = useState<{ xPx: number; yPx: number } | null>(null)
   const [isSelectingPoint, setIsSelectingPoint] = useState<1 | 2 | null>(null)
+  const [placedItems, setPlacedItems] = useState<PlacedItem[]>([])
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null)
+  const [draggedFurniture, setDraggedFurniture] = useState<FurnitureItem | null>(null)
+  const [furnitureSets, setFurnitureSets] = useState<UserFurnitureSet[]>(
+    storageService.getUserFurnitureSets()
+  )
 
   const handleFloorPlanUploaded = (newFloorPlan: FloorPlan) => {
     setFloorPlan(newFloorPlan)
@@ -58,6 +67,38 @@ function App() {
     alert('Scale calibration complete! Scale factor: ' + calibratedFloorPlan.scaleFactor?.toFixed(2) + ' px/m')
   }
 
+  const handleStartDrag = (furniture: FurnitureItem) => {
+    setDraggedFurniture(furniture)
+  }
+
+  const handleItemPlaced = (item: PlacedItem) => {
+    setPlacedItems([...placedItems, item])
+  }
+
+  const handleItemMoved = (itemId: string, xPx: number, yPx: number) => {
+    setPlacedItems(placedItems.map(item => 
+      item.id === itemId ? { ...item, xPx, yPx } : item
+    ))
+  }
+
+  const handleItemRotated = (itemId: string, rotationDeg: number) => {
+    setPlacedItems(placedItems.map(item => 
+      item.id === itemId ? { ...item, rotationDeg } : item
+    ))
+  }
+
+  const handleItemSelected = (itemId: string) => {
+    setSelectedItemId(itemId)
+  }
+
+  const handleDragEnd = () => {
+    setDraggedFurniture(null)
+  }
+
+  const handleFurnitureSetsUpdated = () => {
+    setFurnitureSets(storageService.getUserFurnitureSets())
+  }
+
   return (
     <div class="app-container">
       <header>
@@ -68,39 +109,49 @@ function App() {
       <main>
         {!floorPlan ? (
           <ScreenAFloorplanUploader onFloorPlanUploaded={handleFloorPlanUploaded} />
-        ) : (
+        ) : !isCalibrated ? (
           <div class="floorplan-workspace">
             <h2>Floor Plan: {floorPlan.metadata.name || 'Untitled'}</h2>
             
             <ScreenAFloorplanCanvas 
               floorPlan={floorPlan} 
-              onCanvasClick={!isCalibrated ? handleCanvasClick : undefined}
+              onCanvasClick={handleCanvasClick}
               referencePoints={[calibrationPoint1, calibrationPoint2]}
             />
 
-            {!isCalibrated && (
-              <>
-                <ScreenAScaleCalibration
-                  floorPlan={floorPlan}
-                  onCalibrationComplete={handleCalibrationComplete}
-                  onPointSelected={handlePointSelected}
-                  point1={calibrationPoint1}
-                  point2={calibrationPoint2}
-                />
-                {isSelectingPoint && (
-                  <div class="selection-instruction">
-                    Click on the floor plan to select Point {isSelectingPoint}
-                  </div>
-                )}
-              </>
-            )}
-
-            {isCalibrated && (
-              <div class="calibration-status">
-                <p>✓ Scale calibrated: {floorPlan.scaleFactor?.toFixed(2)} pixels/meter</p>
-                <button onClick={() => setFloorPlan(null)}>Upload New Floor Plan</button>
-              </div>
-            )}
+            <>
+              <ScreenAScaleCalibration
+                floorPlan={floorPlan}
+                onCalibrationComplete={handleCalibrationComplete}
+                onPointSelected={handlePointSelected}
+                point1={calibrationPoint1}
+                point2={calibrationPoint2}
+              />
+              {isSelectingPoint && (
+                <div class="selection-instruction">
+                  Click on the floor plan to select Point {isSelectingPoint}
+                </div>
+              )}
+            </>
+          </div>
+        ) : (
+          <div class="layout-workspace">
+            <ScreenBPlacementTool
+              floorPlan={floorPlan}
+              selectedItemId={selectedItemId}
+              onItemSelected={handleItemSelected}
+              placedItems={placedItems}
+              onItemPlaced={handleItemPlaced}
+              onItemMoved={handleItemMoved}
+              onItemRotated={handleItemRotated}
+              draggedFurniture={draggedFurniture}
+              onDragEnd={handleDragEnd}
+              furnitureSets={furnitureSets}
+            />
+            <FurnitureLibrary 
+              onStartDrag={handleStartDrag}
+              onFurnitureSetsUpdated={handleFurnitureSetsUpdated}
+            />
           </div>
         )}
       </main>

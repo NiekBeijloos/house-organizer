@@ -34,6 +34,24 @@ Notes: the editor uses three screens: (A) Upload & Scale — use pan/zoom for pi
 - The app validates the manifest, reports any invalid records, and adds valid items to the library under "User Imports".
 - Imported sets persist in `localStorage` and are available across sessions; use `Library → Export` to download the manifest.
 
+L-shaped couch footprints:
+- Furniture shapes:
+	- `shape: "rect"`: uses `width_mm` × `depth_mm`.
+	- `shape: "round"`: uses `width_mm` and `depth_mm` as ellipse diameters (a circle has `width_mm == depth_mm`).
+	- `shape: "L"`: include `shapeConfig` (below).
+
+- To define an L-shaped couch (or other L-shaped furniture), set `shape` to `"L"` and include a `shapeConfig` object on the furniture item:
+
+	```json
+	{
+		"shape": "L",
+		"vertical_leg": { "width": 40, "height": 120 },
+		"horizontal_leg": { "width": 100, "height": 40 }
+	}
+	```
+
+	The L footprint is treated as the union of these two legs sharing a corner; outer bounds are derived from `horizontal_leg.width` and `vertical_leg.height`.
+
 5. Run tests
 
 ```bash

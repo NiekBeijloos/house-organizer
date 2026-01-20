@@ -1,0 +1,13 @@
+[
+  {
+    "id": "l-couch-sectional-1",
+    "name": "L-Shaped Sectional Couch",
+    "width_mm": 3000,
+    "depth_mm": 2500,
+    "footprintType": "l_shape",
+    "l_thickness_mm": 900,
+    "height_mm": 850,
+    "imageUrl": "https://orangme.com/cdn/shop/files/green_cloud_sofa.webp?v=1738911740&width=1445",
+    "tags": ["living-room", "seating", "sectional"]
+  }
+]

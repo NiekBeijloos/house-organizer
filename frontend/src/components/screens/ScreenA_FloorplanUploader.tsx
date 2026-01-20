@@ -1,4 +1,4 @@
-import { h } from 'preact'
+
 import { useState } from 'preact/hooks'
 import type { FloorPlan } from '../../models/floorplan'
 import { createFloorPlan } from '../../models/floorplan'

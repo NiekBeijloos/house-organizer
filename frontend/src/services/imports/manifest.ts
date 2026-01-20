@@ -27,9 +27,23 @@ export function validateJSONManifest(jsonData: unknown): ValidationResult {
 
   jsonData.forEach((item, index) => {
     if (!validateFurnitureItem(item)) {
+      // Detailed error reporting
+      const candidate = item as Partial<FurnitureItem>
+      const missing: string[] = []
+      
+      if (typeof candidate.id !== 'string') missing.push('id')
+      if (typeof candidate.name !== 'string') missing.push('name')
+      if (typeof candidate.width_mm !== 'number' || candidate.width_mm <= 0) missing.push('width_mm')
+      if (typeof candidate.depth_mm !== 'number' || candidate.depth_mm <= 0) missing.push('depth_mm')
+      if (typeof candidate.height_mm !== 'number' || candidate.height_mm <= 0) missing.push('height_mm')
+      if (typeof candidate.imageUrl !== 'string') missing.push('imageUrl')
+      if (candidate.tags !== undefined && (!Array.isArray(candidate.tags) || !candidate.tags.every((tag) => typeof tag === 'string'))) {
+        missing.push('tags (must be array of strings if provided)')
+      }
+      
       errors.push({
         line: index + 1,
-        message: `Invalid furniture item at index ${index}: missing or invalid required fields (id, name, width_mm, depth_mm, height_mm, imageUrl, tags)`,
+        message: `Invalid furniture item at index ${index}: missing or invalid fields: ${missing.join(', ')}`,
       })
     } else {
       // Additional validation

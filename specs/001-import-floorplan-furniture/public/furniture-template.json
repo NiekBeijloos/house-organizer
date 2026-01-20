@@ -14,5 +14,15 @@
     "depth_mm": 900,
     "height_mm": 800,
     "imageUrl": "icons/sofa.svg"
+  },
+  {
+    "id": "sofa-l-001",
+    "name": "L-shaped Sofa",
+    "width_mm": 2600,
+    "depth_mm": 2000,
+    "height_mm": 850,
+    "footprintType": "l_shape",
+    "l_thickness_mm": 900,
+    "imageUrl": "icons/sofa.svg"
   }
 ]

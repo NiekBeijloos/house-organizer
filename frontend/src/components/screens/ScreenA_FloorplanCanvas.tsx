@@ -1,21 +1,21 @@
-import { h } from 'preact'
 import { useRef, useState, useEffect } from 'preact/hooks'
 import type { FloorPlan } from '../../models/floorplan'
+
+export interface ViewState {
+  scale: number
+  offsetX: number
+  offsetY: number
+}
 
 interface ScreenAFloorplanCanvasProps {
   floorPlan: FloorPlan
   onCanvasReady?: () => void
   onCanvasClick?: (x: number, y: number) => void
   referencePoints?: Array<{ xPx: number; yPx: number; label?: string } | null>
+  onViewStateChange?: (viewState: ViewState) => void
 }
 
-interface ViewState {
-  scale: number
-  offsetX: number
-  offsetY: number
-}
-
-export function ScreenAFloorplanCanvas({ floorPlan, onCanvasReady, onCanvasClick, referencePoints }: ScreenAFloorplanCanvasProps) {
+export function ScreenAFloorplanCanvas({ floorPlan, onCanvasReady, onCanvasClick, referencePoints, onViewStateChange }: ScreenAFloorplanCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const [viewState, setViewState] = useState<ViewState>({
@@ -25,6 +25,13 @@ export function ScreenAFloorplanCanvas({ floorPlan, onCanvasReady, onCanvasClick
   })
   const [isPanning, setIsPanning] = useState(false)
   const [lastMousePos, setLastMousePos] = useState({ x: 0, y: 0 })
+
+  // Notify parent of view state changes
+  useEffect(() => {
+    if (onViewStateChange) {
+      onViewStateChange(viewState)
+    }
+  }, [viewState, onViewStateChange])
 
   // Draw the floorplan image
   useEffect(() => {

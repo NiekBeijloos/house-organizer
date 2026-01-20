@@ -1,3 +1,4 @@
-id,name,width_mm,depth_mm,height_mm,imageUrl
+id,name,width_mm,depth_mm,height_mm,imageUrl,footprintType,l_thickness_mm
 chair-001,Dining Chair,450,450,900,icons/chair.svg
-sofa-001,2-seater Sofa,1500,900,800,icons/sofa.svg
+sofa-001,2-seater Sofa,1500,900,800,icons/sofa.svg,,
+sofa-l-001,L-shaped Sofa,2600,2000,850,icons/sofa.svg,l_shape,900

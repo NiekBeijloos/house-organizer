@@ -60,12 +60,24 @@ main {
   max-width: 1400px;
   margin: 0 auto;
   width: 100%;
+  display: flex;
+}
+
+.floorplan-workspace {
+  flex: 1;
 }
 
 .floorplan-workspace h2 {
   margin-top: 0;
   margin-bottom: 1rem;
   font-size: 1.5rem;
+}
+
+.layout-workspace {
+  display: flex;
+  gap: 1rem;
+  width: 100%;
+  height: calc(100vh - 200px);
 }
 
 .calibration-status {

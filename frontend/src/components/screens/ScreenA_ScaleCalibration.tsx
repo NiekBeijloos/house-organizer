@@ -1,4 +1,3 @@
-import { h } from 'preact'
 import { useState } from 'preact/hooks'
 import type { FloorPlan, ReferencePoint } from '../../models/floorplan'
 import { calibrateFloorPlan } from '../../services/scale'

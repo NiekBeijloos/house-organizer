@@ -1,0 +1,12 @@
+id,name,width_mm,depth_mm,height_mm,imageUrl,tags,footprintType,l_thickness_mm
+sofa-modern-1,Modern 3-Seat Sofa,2100,900,850,https://via.placeholder.com/150x100?text=Sofa,living-room;seating
+coffee-table-1,Coffee Table,1200,600,450,https://via.placeholder.com/150x100?text=Table,living-room;table
+armchair-1,Accent Armchair,800,850,900,https://via.placeholder.com/150x100?text=Chair,living-room;seating
+dining-table-1,Dining Table (6-person),1800,900,750,https://via.placeholder.com/150x100?text=Dining,dining-room;table
+dining-chair-1,Dining Chair,500,500,900,https://via.placeholder.com/150x100?text=Chair,dining-room;seating
+bed-queen-1,Queen Bed,1600,2000,500,https://via.placeholder.com/150x100?text=Bed,bedroom;bed
+nightstand-1,Nightstand,500,400,550,https://via.placeholder.com/150x100?text=Table,bedroom;storage
+desk-1,Office Desk,1400,700,750,https://via.placeholder.com/150x100?text=Desk,office;table
+bookshelf-1,Bookshelf,800,400,1800,https://via.placeholder.com/150x100?text=Shelf,office;storage
+tv-stand-1,TV Stand,1500,450,500,https://via.placeholder.com/150x100?text=TV,living-room;media,,
+l-sofa-1,L-Shaped Couch,2600,2000,850,https://via.placeholder.com/150x100?text=L-Sofa,living-room;seating,l_shape,900

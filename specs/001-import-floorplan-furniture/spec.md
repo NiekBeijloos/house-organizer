@@ -83,11 +83,12 @@ After layout is complete, user exports a high-fidelity snapshot (PNG/PDF) and/or
 - **FR-013**: System MUST support only 2D furniture organization and placement on the floor plan; 3D modeling,
   3D visualization, vertical stacking, or full 3D transforms are OUT OF SCOPE for this feature.
 - **FR-014**: System MUST allow users to import a custom furniture set (JSON or CSV manifest) or single furniture items with dimensions; the system MUST validate the input, persist the imported items locally, and load them into the furniture library for placement and visualization.
-
 - **FR-015**: System MUST present the workflow across multiple screens: (A) Upload & Scale, (B) Layout & Furniture Import, (C) Export. Each screen must expose the controls relevant to its task and allow navigation between screens while preserving state.
 - **FR-016**: System MUST provide pan and zoom controls on both Screen A and Screen B; zooming must allow pixel-accurate placement of reference points and furniture drops.
 - **FR-017**: System MUST accept furniture catalogs in a JSON manifest with a documented schema (minimum fields: id, name, width_mm, depth_mm, optional image/icon, optional metadata). The app MUST validate manifests and reject malformed files with clear errors.
 - **FR-018**: System MUST provide a side-panel library on Screen B with drag-and-drop support for placing items into the plan; placed items must be selectable, movable, rotatable, and removable.
+- **FR-019**: System MUST render furniture footprints based on user-provided dimensions (i.e., the rendered shape is derived from the dimensions, not only from a static icon).
+- **FR-020**: System MUST support rendering an L-shaped furniture footprint from user-provided dimensions (e.g., an L-shaped couch) so users can validate fit on the scaled floorplan.
 
 
 ### Key Entities
@@ -111,15 +112,14 @@ After layout is complete, user exports a high-fidelity snapshot (PNG/PDF) and/or
  - **SC-007**: Users can drag an item from the side panel and place it at a specific canvas coordinate with precision preserved across zoom levels (verified by automated integration tests).
  - **SC-008**: Exported snapshot or package includes placement metadata and the floorplan scale; the metadata JSON accurately lists placed items (id, x, y, rotation, footprint dimensions) for every placed item.
  - **SC-009**: JSON catalog import validation returns human-readable errors for malformed manifests and prevents partial imports.
+ - **SC-010**: Rendering an L-shaped couch footprint from dimensions produces outer bounds within ±3% of the provided dimensions during validation tests.
 
 ## Assumptions
 - Single-user, local-first web app; no backend required for MVP.
 - Target environments: modern desktop browsers (Chromium-based, Firefox); mobile support optional later.
 - Images up to ~20MP should be supported; larger images prompt user to downscale before import.
-- Furniture library will be provided as a small JSON manifest bundled with the app.
- - Furniture library will be provided as a small JSON manifest bundled with the app. Users may also import their own furniture manifests (JSON/CSV) which the app will validate and persist locally.
- - The editor and furniture placement operate in 2D (plan view) only; height may be stored as metadata
-   but will not be visualized or used for 3D layout calculations in MVP.
+- Furniture library will be provided as a small JSON manifest bundled with the app. Users may also import their own furniture manifests (JSON/CSV) which the app will validate and persist locally.
+- The editor and furniture placement operate in 2D (plan view) only; height may be stored as metadata but will not be visualized or used for 3D layout calculations in MVP.
 
 ## Non-Goals
 - Multi-user collaboration or cloud persistence in MVP.
