@@ -10,11 +10,9 @@ describe('Move and Rotate Integration Tests', () => {
   const mockFurniture: FurnitureItem = {
     id: 'furniture-1',
     name: 'Test Sofa',
-    width_mm: 2000,
-    depth_mm: 900,
-    shape: 'rect',
-    height_mm: 800,
-    imageUrl: 'test.jpg',
+    x_mm: 2000,
+    y_mm: 900,
+    shape: 'rect',imageUrl: 'test.jpg',
     tags: ['seating'],
   }
 

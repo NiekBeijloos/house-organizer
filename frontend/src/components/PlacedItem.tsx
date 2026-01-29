@@ -15,6 +15,7 @@ interface PlacedItemProps {
   scaleFactor: number
   onMove: (itemId: string, xPx: number, yPx: number) => void
   onRotate: (itemId: string, rotationDeg: number) => void
+  onDelete: (itemId: string) => void
   isSelected?: boolean
   onSelect?: (itemId: string) => void
   viewState?: ViewState
@@ -26,6 +27,7 @@ export function PlacedItemComponent({
   scaleFactor,
   onMove,
   onRotate,
+  onDelete,
   isSelected = false,
   onSelect,
   viewState = { scale: 1, offsetX: 0, offsetY: 0 },
@@ -90,8 +92,19 @@ export function PlacedItemComponent({
 
   const handleRotateClick = (e: MouseEvent) => {
     e.stopPropagation()
-    // Rotate 90 degrees clockwise
-    const newRotation = (item.rotationDeg + 90) % 360
+    
+    // Support modifier keys for different rotation increments
+    let rotationIncrement = 90 // Default: 90 degrees
+    
+    if (e.shiftKey) {
+      rotationIncrement = 15 // Shift: 15 degrees
+    } else if (e.ctrlKey || e.metaKey) {
+      rotationIncrement = 5 // Ctrl/Cmd: 5 degrees
+    } else if (e.altKey) {
+      rotationIncrement = 1 // Alt: 1 degree
+    }
+    
+    const newRotation = (item.rotationDeg + rotationIncrement) % 360
     onRotate(item.id, newRotation)
   }
 
@@ -99,7 +112,16 @@ export function PlacedItemComponent({
     if (!isSelected) return
 
     const nudgeAmount = 1 // pixels
-    const rotateAmount = 15 // degrees
+    
+    // Support modifier keys for different rotation increments
+    let rotateAmount = 15 // Default: 15 degrees
+    if (e.shiftKey) {
+      rotateAmount = 45 // Shift: 45 degrees
+    } else if (e.ctrlKey || e.metaKey) {
+      rotateAmount = 5 // Ctrl/Cmd: 5 degrees
+    } else if (e.altKey) {
+      rotateAmount = 1 // Alt: 1 degree
+    }
 
     switch (e.key) {
       case 'ArrowUp':
@@ -123,10 +145,49 @@ export function PlacedItemComponent({
         e.preventDefault()
         onRotate(item.id, (item.rotationDeg + rotateAmount) % 360)
         break
+      case '[': // Rotate counter-clockwise
+        e.preventDefault()
+        onRotate(item.id, (item.rotationDeg - rotateAmount + 360) % 360)
+        break
+      case ']': // Rotate clockwise
+        e.preventDefault()
+        onRotate(item.id, (item.rotationDeg + rotateAmount) % 360)
+        break
       case 'Delete':
       case 'Backspace':
-        // Could implement delete functionality here
+        e.preventDefault()
+        onDelete(item.id)
         break
+    }
+  }
+
+  const handleWheel = (e: WheelEvent) => {
+    if (!isSelected) return
+    
+    e.preventDefault()
+    e.stopPropagation()
+    
+    // Determine rotation increment based on modifier keys
+    let rotateAmount = 5 // Default: 5 degrees per wheel tick
+    if (e.shiftKey) {
+      rotateAmount = 15 // Shift: 15 degrees
+    } else if (e.ctrlKey || e.metaKey) {
+      rotateAmount = 1 // Ctrl/Cmd: 1 degree
+    }
+    
+    // Wheel down = rotate clockwise, wheel up = rotate counter-clockwise
+    const direction = e.deltaY > 0 ? 1 : -1
+    const newRotation = (item.rotationDeg + (direction * rotateAmount) + 360) % 360
+    onRotate(item.id, newRotation)
+  }
+
+  const handleRotationInputChange = (e: Event) => {
+    const input = e.target as HTMLInputElement
+    const value = parseFloat(input.value)
+    
+    if (!isNaN(value)) {
+      const normalizedRotation = ((value % 360) + 360) % 360
+      onRotate(item.id, normalizedRotation)
     }
   }
 
@@ -172,6 +233,7 @@ export function PlacedItemComponent({
         }}
         onMouseDown={handleMouseDown}
         onKeyDown={handleKeyDown}
+        onWheel={handleWheel}
         tabIndex={0}
       >
         <svg
@@ -187,25 +249,74 @@ export function PlacedItemComponent({
           />
         </svg>
         {isSelected && (
-          <button
-            class="rotate-button"
-            onClick={handleRotateClick}
+          <div
+            class="rotation-controls"
             style={{
               position: 'absolute',
-              top: '-30px',
+              top: '-35px',
               right: '0',
-              background: '#3b82f6',
-              color: 'white',
-              border: 'none',
-              borderRadius: '4px',
-              padding: '4px 8px',
-              cursor: 'pointer',
-              fontSize: '12px',
+              display: 'flex',
+              gap: '4px',
+              alignItems: 'center',
             }}
-            title="Rotate 90° (or press R)"
           >
-            ↻
-          </button>
+            <input
+              type="number"
+              value={Math.round(item.rotationDeg)}
+              onChange={handleRotationInputChange}
+              onClick={(e) => e.stopPropagation()}
+              onMouseDown={(e) => e.stopPropagation()}
+              style={{
+                width: '50px',
+                padding: '2px 4px',
+                fontSize: '11px',
+                border: '1px solid #3b82f6',
+                borderRadius: '3px',
+                textAlign: 'center',
+              }}
+              title="Rotation angle in degrees"
+            />
+            <span style={{ fontSize: '10px', color: '#666' }}>°</span>
+            <button
+              class="rotate-button"
+              onClick={handleRotateClick}
+              onMouseDown={(e) => e.stopPropagation()}
+              style={{
+                background: '#3b82f6',
+                color: 'white',
+                border: 'none',
+                borderRadius: '4px',
+                padding: '4px 8px',
+                cursor: 'pointer',
+                fontSize: '12px',
+                minWidth: '24px',
+              }}
+              title="Rotate (90° default, Shift=15°, Ctrl=5°, Alt=1°)"
+            >
+              ↻
+            </button>
+            <button
+              class="delete-button"
+              onClick={(e) => {
+                e.stopPropagation()
+                onDelete(item.id)
+              }}
+              onMouseDown={(e) => e.stopPropagation()}
+              style={{
+                background: '#dc2626',
+                color: 'white',
+                border: 'none',
+                borderRadius: '4px',
+                padding: '4px 8px',
+                cursor: 'pointer',
+                fontSize: '12px',
+                minWidth: '24px',
+              }}
+              title="Delete (Delete/Backspace key)"
+            >
+              ×
+            </button>
+          </div>
         )}
       </div>
     )
@@ -234,28 +345,78 @@ export function PlacedItemComponent({
       }}
       onMouseDown={handleMouseDown}
       onKeyDown={handleKeyDown}
+      onWheel={handleWheel}
       tabIndex={0}
     >
       {isSelected && (
-        <button
-          class="rotate-button"
-          onClick={handleRotateClick}
+        <div
+          class="rotation-controls"
           style={{
             position: 'absolute',
-            top: '-30px',
+            top: '-35px',
             right: '0',
-            background: '#3b82f6',
-            color: 'white',
-            border: 'none',
-            borderRadius: '4px',
-            padding: '4px 8px',
-            cursor: 'pointer',
-            fontSize: '12px',
+            display: 'flex',
+            gap: '4px',
+            alignItems: 'center',
           }}
-          title="Rotate 90° (or press R)"
         >
-          ↻
-        </button>
+          <input
+            type="number"
+            value={Math.round(item.rotationDeg)}
+            onChange={handleRotationInputChange}
+            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
+            style={{
+              width: '50px',
+              padding: '2px 4px',
+              fontSize: '11px',
+              border: '1px solid #3b82f6',
+              borderRadius: '3px',
+              textAlign: 'center',
+            }}
+            title="Rotation angle in degrees"
+          />
+          <span style={{ fontSize: '10px', color: '#666' }}>°</span>
+          <button
+            class="rotate-button"
+            onClick={handleRotateClick}
+            onMouseDown={(e) => e.stopPropagation()}
+            style={{
+              background: '#3b82f6',
+              color: 'white',
+              border: 'none',
+              borderRadius: '4px',
+              padding: '4px 8px',
+              cursor: 'pointer',
+              fontSize: '12px',
+              minWidth: '24px',
+            }}
+            title="Rotate (90° default, Shift=15°, Ctrl=5°, Alt=1°)"
+          >
+            ↻
+          </button>
+          <button
+            class="delete-button"
+            onClick={(e) => {
+              e.stopPropagation()
+              onDelete(item.id)
+            }}
+            onMouseDown={(e) => e.stopPropagation()}
+            style={{
+              background: '#dc2626',
+              color: 'white',
+              border: 'none',
+              borderRadius: '4px',
+              padding: '4px 8px',
+              cursor: 'pointer',
+              fontSize: '12px',
+              minWidth: '24px',
+            }}
+            title="Delete (Delete/Backspace key)"
+          >
+            ×
+          </button>
+        </div>
       )}
       <div
         style={{

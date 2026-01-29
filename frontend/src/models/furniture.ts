@@ -1,18 +1,18 @@
 // Shape configuration for L-shaped furniture
 export interface LShapeConfig {
-  vertical_leg: { width: number; height: number }
-  horizontal_leg: { width: number; height: number }
+  vertical_leg: { x_mm: number; y_mm: number }
+  horizontal_leg: { x_mm: number; y_mm: number }
+  vertical_leg_position: 'left' | 'right' // position of vertical leg relative to horizontal leg
 }
 
 // FurnitureItem entity
 export interface FurnitureItem {
   id: string
   name: string
-  width_mm: number
-  depth_mm: number
+  x_mm?: number // optional for L-shaped items (derived from shapeConfig)
+  y_mm?: number // optional for L-shaped items (derived from shapeConfig)
   shape: 'rect' | 'round' | 'L' // explicit shape type
   shapeConfig?: LShapeConfig // required only when shape = 'L'
-  height_mm: number // metadata only; not visualized in MVP
   imageUrl: string // svg or raster URL
   tags?: string[] // optional: for categorization
 }
@@ -32,15 +32,14 @@ export function validateFurnitureItem(item: unknown): item is FurnitureItem {
 
   const candidate = item as Partial<FurnitureItem>
 
+  // For L-shaped items, x_mm and y_mm are optional (derived from shapeConfig)
+  const requiresDimensions = candidate.shape !== 'L'
+  
   const basicValidation = (
     typeof candidate.id === 'string' &&
     typeof candidate.name === 'string' &&
-    typeof candidate.width_mm === 'number' &&
-    candidate.width_mm > 0 &&
-    typeof candidate.depth_mm === 'number' &&
-    candidate.depth_mm > 0 &&
-    typeof candidate.height_mm === 'number' &&
-    candidate.height_mm > 0 &&
+    (!requiresDimensions || (typeof candidate.x_mm === 'number' && candidate.x_mm > 0)) &&
+    (!requiresDimensions || (typeof candidate.y_mm === 'number' && candidate.y_mm > 0)) &&
     typeof candidate.imageUrl === 'string' &&
     typeof candidate.shape === 'string' &&
     ['rect', 'round', 'L'].includes(candidate.shape) &&
@@ -58,20 +57,21 @@ export function validateFurnitureItem(item: unknown): item is FurnitureItem {
     
     if (!config.vertical_leg || !config.horizontal_leg) return false
     
-    if (typeof config.vertical_leg.width !== 'number' || config.vertical_leg.width <= 0) return false
-    if (typeof config.vertical_leg.height !== 'number' || config.vertical_leg.height <= 0) return false
-    if (typeof config.horizontal_leg.width !== 'number' || config.horizontal_leg.width <= 0) return false
-    if (typeof config.horizontal_leg.height !== 'number' || config.horizontal_leg.height <= 0) return false
+    if (typeof config.vertical_leg.x_mm !== 'number' || config.vertical_leg.x_mm <= 0) return false
+    if (typeof config.vertical_leg.y_mm !== 'number' || config.vertical_leg.y_mm <= 0) return false
+    if (typeof config.horizontal_leg.x_mm !== 'number' || config.horizontal_leg.x_mm <= 0) return false
+    if (typeof config.horizontal_leg.y_mm !== 'number' || config.horizontal_leg.y_mm <= 0) return false
     
-    // Leg dimensions must not exceed outer bounds
-    if (config.vertical_leg.width > candidate.width_mm) return false
-    if (config.vertical_leg.height > candidate.depth_mm) return false
-    if (config.horizontal_leg.width > candidate.width_mm) return false
-    if (config.horizontal_leg.height > candidate.depth_mm) return false
+    // Validate vertical_leg_position (optional, defaults to 'left')
+    if (config.vertical_leg_position && 
+        config.vertical_leg_position !== 'left' && 
+        config.vertical_leg_position !== 'right') {
+      return false
+    }
     
-    // Outer bounds validation: vertical_leg.height >= horizontal_leg.height, horizontal_leg.width >= vertical_leg.width
-    if (config.vertical_leg.height < config.horizontal_leg.height) return false
-    if (config.horizontal_leg.width < config.vertical_leg.width) return false
+    // Logical L-shape validation: horizontal leg extends further in X, vertical leg extends further in Y
+    if (config.vertical_leg.y_mm < config.horizontal_leg.y_mm) return false
+    if (config.horizontal_leg.x_mm < config.vertical_leg.x_mm) return false
   }
 
   return true

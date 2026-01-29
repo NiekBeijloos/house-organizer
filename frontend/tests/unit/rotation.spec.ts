@@ -296,4 +296,96 @@ describe('Transform Service', () => {
       expect(corners[0]).toEqual({ x: 0, y: 0 })
     })
   })
+
+  describe('Fine-grained rotation', () => {
+    it('should handle 1-degree rotation increments', () => {
+      let item = mockPlacedItem
+      for (let i = 1; i <= 5; i++) {
+        item = rotatePlacedItem(item, i)
+        expect(item.rotationDeg).toBe(i)
+      }
+    })
+
+    it('should handle 5-degree rotation increments', () => {
+      const rotations = [5, 10, 15, 20, 25]
+      rotations.forEach(angle => {
+        const rotated = rotatePlacedItem(mockPlacedItem, angle)
+        expect(rotated.rotationDeg).toBe(angle)
+      })
+    })
+
+    it('should handle 15-degree rotation increments', () => {
+      const rotations = [15, 30, 45, 60, 75, 90]
+      rotations.forEach(angle => {
+        const rotated = rotatePlacedItem(mockPlacedItem, angle)
+        expect(rotated.rotationDeg).toBe(angle)
+      })
+    })
+
+    it('should handle 45-degree rotation increments', () => {
+      const rotations = [45, 90, 135, 180, 225, 270, 315]
+      rotations.forEach(angle => {
+        const rotated = rotatePlacedItem(mockPlacedItem, angle)
+        expect(rotated.rotationDeg).toBe(angle)
+      })
+    })
+
+    it('should handle fractional degree rotations', () => {
+      const rotated1 = rotatePlacedItem(mockPlacedItem, 22.5)
+      expect(rotated1.rotationDeg).toBeCloseTo(22.5, 5)
+
+      const rotated2 = rotatePlacedItem(mockPlacedItem, 67.8)
+      expect(rotated2.rotationDeg).toBeCloseTo(67.8, 5)
+    })
+
+    it('should handle negative rotation increments correctly', () => {
+      const item = rotatePlacedItem(mockPlacedItem, 90)
+      const rotatedBack = rotatePlacedItem(item, -15)
+      expect(rotatedBack.rotationDeg).toBe(345) // 90 - 15 normalized to 345
+    })
+
+    it('should increment rotation with fine granularity', () => {
+      let item = mockPlacedItem
+      
+      // Test incrementing by 5 degrees
+      for (let i = 0; i < 72; i++) {
+        item = incrementRotation(item, 5)
+      }
+      expect(item.rotationDeg).toBeCloseTo(0, 0) // Full circle (360 degrees)
+      
+      // Test incrementing by 1 degree
+      item = mockPlacedItem
+      item = incrementRotation(item, 1)
+      expect(item.rotationDeg).toBe(1)
+    })
+
+    it('should maintain precision during multiple fine rotations', () => {
+      let item = mockPlacedItem
+      
+      // Rotate by 0.5 degrees 720 times (should be 360 degrees = 0)
+      for (let i = 0; i < 720; i++) {
+        item = incrementRotation(item, 0.5)
+      }
+      
+      // Allow small floating-point error
+      expect(item.rotationDeg).toBeCloseTo(0, 0)
+    })
+
+    it('should correctly calculate bounding box for arbitrary angles', () => {
+      const angles = [1, 7, 13, 23, 37, 67, 83, 97]
+      
+      angles.forEach(angle => {
+        const rotated = rotatePlacedItem(mockPlacedItem, angle)
+        const bbox = getRotatedBoundingBox(rotated)
+        
+        // Bounding box dimensions should always be positive
+        expect(bbox.width).toBeGreaterThan(0)
+        expect(bbox.height).toBeGreaterThan(0)
+        
+        // Bounding box should contain the original dimensions in some form
+        expect(bbox.width).toBeGreaterThanOrEqual(Math.min(mockPlacedItem.widthPx, mockPlacedItem.depthPx))
+        expect(bbox.height).toBeGreaterThanOrEqual(Math.min(mockPlacedItem.widthPx, mockPlacedItem.depthPx))
+      })
+    })
+  })
 })

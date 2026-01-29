@@ -32,21 +32,17 @@ describe('Import and Place Integration', () => {
       {
         id: 'sofa-modern-1',
         name: 'Modern Sofa',
-        width_mm: 2100,
-        depth_mm: 900,
-        shape: 'rect',
-        height_mm: 850,
-        imageUrl: 'https://example.com/sofa.png',
+        x_mm: 2100,
+        y_mm: 900,
+        shape: 'rect',imageUrl: 'https://example.com/sofa.png',
         tags: ['living-room', 'seating'],
       },
       {
         id: 'coffee-table-1',
         name: 'Coffee Table',
-        width_mm: 1200,
-        depth_mm: 600,
-        shape: 'rect',
-        height_mm: 450,
-        imageUrl: 'https://example.com/table.png',
+        x_mm: 1200,
+        y_mm: 600,
+        shape: 'rect',imageUrl: 'https://example.com/table.png',
         tags: ['living-room', 'table'],
       },
     ]
@@ -96,19 +92,15 @@ describe('Import and Place Integration', () => {
       {
         id: 'chair-1',
         name: 'Dining Chair',
-        width_mm: 500,
-        depth_mm: 500,
-        height_mm: 900,
-        imageUrl: '',
+        x_mm: 500,
+        y_mm: 500,imageUrl: '',
         tags: ['dining'],
       },
       {
         id: 'table-1',
         name: 'Dining Table',
-        width_mm: 1500,
-        depth_mm: 800,
-        height_mm: 750,
-        imageUrl: '',
+        x_mm: 1500,
+        y_mm: 800,imageUrl: '',
         tags: ['dining'],
       },
     ]
@@ -147,10 +139,8 @@ describe('Import and Place Integration', () => {
     const furniture: FurnitureItem = {
       id: 'bed-1',
       name: 'Queen Bed',
-      width_mm: 1600, // 1.6m
-      depth_mm: 2000, // 2m
-      height_mm: 500,
-      imageUrl: '',
+      x_mm: 1600, // 1.6m
+      y_mm: 2000, // 2mimageUrl: '',
       tags: ['bedroom'],
     }
 
@@ -177,9 +167,7 @@ describe('Import and Place Integration', () => {
       {
         id: 'invalid-1',
         name: 'Invalid Item',
-        // missing width_mm, depth_mm
-        height_mm: 100,
-        imageUrl: '',
+        // missing x_mm, y_mmimageUrl: '',
         tags: [],
       },
     ]
@@ -191,20 +179,18 @@ describe('Import and Place Integration', () => {
   })
 
   it('should handle CSV import and placement', () => {
-    const csvData = `id,name,width_mm,depth_mm,height_mm,imageUrl,tags
-sofa-1,Living Room Sofa,2200,950,800,https://example.com/sofa.png,living-room;seating
-chair-1,Accent Chair,750,700,900,https://example.com/chair.png,living-room;seating`
+    const csvData = `id,name,x_mm,y_mm,imageUrl,tags
+sofa-1,Living Room Sofa,2200,950,https://example.com/sofa.png,living-room;seating
+chair-1,Accent Chair,750,700,https://example.com/chair.png,living-room;seating`
 
     // Note: This would use validateCSVManifest in real implementation
     // For now, manually create the furniture items
     const furniture: FurnitureItem = {
       id: 'sofa-1',
       name: 'Living Room Sofa',
-      width_mm: 2200,
-      depth_mm: 950,
-      shape: 'rect',
-      height_mm: 800,
-      imageUrl: 'https://example.com/sofa.png',
+      x_mm: 2200,
+      y_mm: 950,
+      shape: 'rect',imageUrl: 'https://example.com/sofa.png',
       tags: ['living-room', 'seating'],
     }
 
@@ -240,15 +226,11 @@ chair-1,Accent Chair,750,700,900,https://example.com/chair.png,living-room;seati
         {
           id: 'couch-l-shape-1',
           name: 'L-Shaped Sectional Couch',
-          width_mm: 3000,
-          depth_mm: 2500,
           shape: 'L',
           shapeConfig: {
-            vertical_leg: { width: 900, height: 2500 },
-            horizontal_leg: { width: 3000, height: 900 },
-          },
-          height_mm: 850,
-          imageUrl: 'https://example.com/l-couch.png',
+            vertical_leg: { x_mm: 900, y_mm: 2500 },
+            horizontal_leg: { x_mm: 3000, y_mm: 900 },
+          },imageUrl: 'https://example.com/l-couch.png',
           tags: ['living-room', 'seating', 'sectional'],
         },
       ]
@@ -260,7 +242,7 @@ chair-1,Accent Chair,750,700,900,https://example.com/chair.png,living-room;seati
       const lShapeCouch = validationResult.items[0]
       expect(lShapeCouch.shape).toBe('L')
       expect(lShapeCouch.shapeConfig).toBeDefined()
-      expect(lShapeCouch.shapeConfig!.vertical_leg.width).toBe(900)
+      expect(lShapeCouch.shapeConfig!.vertical_leg.x_mm).toBe(900)
 
       // Step 3: Place L-shaped couch on floor plan
       const placedCouch = placeFurniture(
@@ -311,15 +293,11 @@ chair-1,Accent Chair,750,700,900,https://example.com/chair.png,living-room;seati
       const lShapeCouch: FurnitureItem = {
         id: 'couch-2',
         name: 'Compact L-Couch',
-        width_mm: 2400,
-        depth_mm: 1800,
         shape: 'L',
         shapeConfig: {
-          vertical_leg: { width: 750, height: 1800 },
-          horizontal_leg: { width: 2400, height: 750 },
-        },
-        height_mm: 800,
-        imageUrl: 'https://example.com/compact-couch.png',
+          vertical_leg: { x_mm: 750, y_mm: 1800 },
+          horizontal_leg: { x_mm: 2400, y_mm: 750 },
+        },imageUrl: 'https://example.com/compact-couch.png',
         tags: ['apartment'],
       }
 
@@ -352,20 +330,16 @@ chair-1,Accent Chair,750,700,900,https://example.com/chair.png,living-room;seati
     })
 
     it('should validate L-shaped furniture constraints', () => {
-      // Test that shapeConfig leg dimensions must not exceed outer bounds
+      // Test that shapeConfig leg dimensions must satisfy L-shape constraints
       const invalidManifest = [
         {
           id: 'invalid-couch',
           name: 'Invalid L-Couch',
-          width_mm: 2000,
-          depth_mm: 1500,
           shape: 'L',
           shapeConfig: {
-            vertical_leg: { width: 900, height: 1600 }, // height > depth_mm (violates constraint)
-            horizontal_leg: { width: 2000, height: 900 },
-          },
-          height_mm: 800,
-          imageUrl: 'https://example.com/invalid.png',
+            vertical_leg: { x_mm: 900, y_mm: 900 }, // y_mm < horizontal_leg.y_mm (violates constraint)
+            horizontal_leg: { x_mm: 2000, y_mm: 1600 },
+          },imageUrl: 'https://example.com/invalid.png',
           tags: [],
         },
       ]
@@ -386,15 +360,11 @@ chair-1,Accent Chair,750,700,900,https://example.com/chair.png,living-room;seati
       const lShapeCouch: FurnitureItem = {
         id: 'couch-3',
         name: 'Large L-Sectional',
-        width_mm: 3500,
-        depth_mm: 2800,
         shape: 'L',
         shapeConfig: {
-          vertical_leg: { width: 950, height: 2800 },
-          horizontal_leg: { width: 3500, height: 950 },
-        },
-        height_mm: 900,
-        imageUrl: 'https://example.com/large-couch.png',
+          vertical_leg: { x_mm: 950, y_mm: 2800 },
+          horizontal_leg: { x_mm: 3500, y_mm: 950 },
+        },imageUrl: 'https://example.com/large-couch.png',
         tags: ['large-space'],
       }
 
@@ -447,11 +417,9 @@ chair-1,Accent Chair,750,700,900,https://example.com/chair.png,living-room;seati
         {
           id: 'table-round-1',
           name: 'Round Dining Table',
-          width_mm: 1200,
-          depth_mm: 1200,
-          shape: 'round',
-          height_mm: 750,
-          imageUrl: 'https://example.com/round-table.png',
+          x_mm: 1200,
+          y_mm: 1200,
+          shape: 'round',imageUrl: 'https://example.com/round-table.png',
           tags: ['dining', 'table', 'round'],
         },
       ]
@@ -476,8 +444,8 @@ chair-1,Accent Chair,750,700,900,https://example.com/chair.png,living-room;seati
 
       // Step 4: Generate round footprint and verify dimensions
       const footprint = generateRoundFootprint(
-        roundTable.width_mm,
-        roundTable.depth_mm,
+        roundTable.x_mm,
+        roundTable.y_mm,
         calibrated.scaleFactor!
       )
 
@@ -507,11 +475,9 @@ chair-1,Accent Chair,750,700,900,https://example.com/chair.png,living-room;seati
       const ellipticalTable: FurnitureItem = {
         id: 'table-oval-1',
         name: 'Oval Coffee Table',
-        width_mm: 1800,
-        depth_mm: 1000,
-        shape: 'round',
-        height_mm: 450,
-        imageUrl: 'https://example.com/oval-table.png',
+        x_mm: 1800,
+        y_mm: 1000,
+        shape: 'round',imageUrl: 'https://example.com/oval-table.png',
         tags: ['coffee-table', 'oval'],
       }
 
@@ -522,8 +488,8 @@ chair-1,Accent Chair,750,700,900,https://example.com/chair.png,living-room;seati
       )
 
       const footprint = generateRoundFootprint(
-        ellipticalTable.width_mm,
-        ellipticalTable.depth_mm,
+        ellipticalTable.x_mm,
+        ellipticalTable.y_mm,
         calibrated.scaleFactor!
       )
 

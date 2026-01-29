@@ -92,6 +92,7 @@ description: "Generated tasks for Import Floorplan & Furniture feature"
 - [X] T053 [US3] Render placed furniture as interactive components (not static overlays): click to select, drag to move (furniture stays under cursor - no offset jumping), show rotate icon when selected (rotates around center), click floorplan background to deselect (onClick on canvas-drop-zone with target.closest('.placed-item') check, PlacedItem without stopPropagation to allow clicks to bubble), auto-select newly placed items on drop; wire `PlacedItemComponent` into Screen B in `frontend/src/components/screens/ScreenB_PlacementTool.tsx` and update selection/move/rotate state in `frontend/src/app/main.tsx`
 - [X] T054 [US3] Extend the move/rotate integration coverage to manipulate an item after placing it on Screen B (select, drag without jumping + rotate around center while zoomed, deselect by clicking canvas background via target.closest check) in `frontend/tests/integration/move_rotate.spec.ts`
 - [X] T040 [US3] Run Phase 5 (US3) sanity check in `frontend/`: start app and run rotation/transform unit tests; confirm UI interactions load without runtime errors (`pnpm install && pnpm test -- tests/unit/rotation.spec.ts`)
+- [X] T055 [US3] Implement delete furniture functionality: add keyboard shortcuts (Delete/Backspace) and visual delete button when item selected, wire delete handler through main app and ScreenB, add comprehensive integration tests in `frontend/tests/integration/delete_furniture.spec.tsx`
 
 ---
 
@@ -122,7 +123,7 @@ description: "Generated tasks for Import Floorplan & Furniture feature"
 
 ## Integration Tasks Summary
 
-- [ ] T034 Run a full integration smoke in `frontend` by starting `pnpm dev` and running `pnpm test` to verify all added features load without runtime errors (commands: `pnpm install && pnpm dev`)
+- [X] T034 Run a full integration smoke in `frontend` by starting `pnpm dev` and running `pnpm test` to verify all added features load without runtime errors (commands: `pnpm install && pnpm dev`)
 
 ---
 

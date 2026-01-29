@@ -87,6 +87,13 @@ function App() {
     ))
   }
 
+  const handleItemDeleted = (itemId: string) => {
+    setPlacedItems(placedItems.filter(item => item.id !== itemId))
+    if (selectedItemId === itemId) {
+      setSelectedItemId(null)
+    }
+  }
+
   const handleItemSelected = (itemId: string) => {
     setSelectedItemId(itemId)
   }
@@ -144,6 +151,7 @@ function App() {
               onItemPlaced={handleItemPlaced}
               onItemMoved={handleItemMoved}
               onItemRotated={handleItemRotated}
+              onItemDeleted={handleItemDeleted}
               draggedFurniture={draggedFurniture}
               onDragEnd={handleDragEnd}
               furnitureSets={furnitureSets}

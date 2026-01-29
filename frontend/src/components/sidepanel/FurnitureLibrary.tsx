@@ -125,7 +125,7 @@ export function FurnitureLibrary({ onStartDrag, onFurnitureSetsUpdated }: Furnit
                     <div class="item-info">
                       <div class="item-name">{item.name}</div>
                       <div class="item-dimensions">
-                        {item.width_mm}mm × {item.depth_mm}mm
+                        {item.x_mm}mm × {item.y_mm}mm
                       </div>
                     </div>
                   </div>

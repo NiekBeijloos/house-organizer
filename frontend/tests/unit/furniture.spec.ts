@@ -8,9 +8,9 @@ describe('Furniture Model', () => {
       const validItem: FurnitureItem = {
         id: 'sofa-1',
         name: 'Test Sofa',
-        width_mm: 2000,
-        depth_mm: 900,
-        height_mm: 800,
+        x_mm: 2000,
+        y_mm: 900,
+        
         shape: 'rect',
         imageUrl: 'https://example.com/sofa.png',
         tags: ['living-room'],
@@ -23,9 +23,9 @@ describe('Furniture Model', () => {
       const invalidItem = {
         id: 'sofa-1',
         name: 'Test Sofa',
-        width_mm: 2000,
-        // missing depth_mm
-        height_mm: 800,
+        x_mm: 2000,
+        // missing y_mm
+        
         shape: 'rect',
         imageUrl: 'https://example.com/sofa.png',
       }
@@ -37,9 +37,9 @@ describe('Furniture Model', () => {
       const invalidItem = {
         id: 'sofa-1',
         name: 'Test Sofa',
-        width_mm: 2000,
-        depth_mm: 900,
-        height_mm: 800,
+        x_mm: 2000,
+        y_mm: 900,
+        
         // missing shape
         imageUrl: 'https://example.com/sofa.png',
       }
@@ -51,9 +51,9 @@ describe('Furniture Model', () => {
       const invalidItem = {
         id: 'sofa-1',
         name: 'Test Sofa',
-        width_mm: 2000,
-        depth_mm: 900,
-        height_mm: 800,
+        x_mm: 2000,
+        y_mm: 900,
+        
         shape: 'triangle', // Invalid shape
         imageUrl: 'https://example.com/sofa.png',
       }
@@ -65,9 +65,9 @@ describe('Furniture Model', () => {
       const invalidItem: Partial<FurnitureItem> = {
         id: 'sofa-1',
         name: 'Test Sofa',
-        width_mm: -2000,
-        depth_mm: 900,
-        height_mm: 800,
+        x_mm: -2000,
+        y_mm: 900,
+        
         shape: 'rect',
         imageUrl: 'https://example.com/sofa.png',
       }
@@ -79,9 +79,9 @@ describe('Furniture Model', () => {
       const invalidItem: Partial<FurnitureItem> = {
         id: 'sofa-1',
         name: 'Test Sofa',
-        width_mm: 0,
-        depth_mm: 900,
-        height_mm: 800,
+        x_mm: 0,
+        y_mm: 900,
+        
         shape: 'rect',
         imageUrl: 'https://example.com/sofa.png',
       }
@@ -95,9 +95,9 @@ describe('Furniture Model', () => {
       const validRound: FurnitureItem = {
         id: 'table-1',
         name: 'Round Table',
-        width_mm: 1200,
-        depth_mm: 1200,
-        height_mm: 750,
+        x_mm: 1200,
+        y_mm: 1200,
+        
         shape: 'round',
         imageUrl: 'https://example.com/table.png',
         tags: ['dining'],
@@ -110,9 +110,9 @@ describe('Furniture Model', () => {
       const validEllipse: FurnitureItem = {
         id: 'table-2',
         name: 'Oval Table',
-        width_mm: 1800,
-        depth_mm: 1000,
-        height_mm: 750,
+        x_mm: 1800,
+        y_mm: 1000,
+        
         shape: 'round',
         imageUrl: 'https://example.com/oval.png',
         tags: ['dining'],
@@ -127,14 +127,11 @@ describe('Furniture Model', () => {
       const validLShape: FurnitureItem = {
         id: 'couch-1',
         name: 'L-Shape Couch',
-        width_mm: 3000,
-        depth_mm: 2500,
-        height_mm: 900,
+        
         shape: 'L',
         shapeConfig: {
-          shape: 'L',
-          vertical_leg: { width: 900, height: 2500 },
-          horizontal_leg: { width: 3000, height: 900 },
+          vertical_leg: { x_mm: 900, y_mm: 2500 },
+          horizontal_leg: { x_mm: 3000, y_mm: 900 },
         },
         imageUrl: 'https://example.com/couch.png',
         tags: ['living-room'],
@@ -147,9 +144,7 @@ describe('Furniture Model', () => {
       const invalidLShape: Partial<FurnitureItem> = {
         id: 'couch-1',
         name: 'L-Shape Couch',
-        width_mm: 3000,
-        depth_mm: 2500,
-        height_mm: 900,
+        
         shape: 'L',
         // missing shapeConfig
         imageUrl: 'https://example.com/couch.png',
@@ -162,14 +157,11 @@ describe('Furniture Model', () => {
       const invalidLShape: any = {
         id: 'couch-1',
         name: 'L-Shape Couch',
-        width_mm: 3000,
-        depth_mm: 2500,
-        height_mm: 900,
+        
         shape: 'L',
         shapeConfig: {
-          shape: 'L',
           // missing vertical_leg
-          horizontal_leg: { width: 3000, height: 900 },
+          horizontal_leg: { x_mm: 3000, y_mm: 900 },
         },
         imageUrl: 'https://example.com/couch.png',
       }
@@ -181,13 +173,10 @@ describe('Furniture Model', () => {
       const invalidLShape: any = {
         id: 'couch-1',
         name: 'L-Shape Couch',
-        width_mm: 3000,
-        depth_mm: 2500,
-        height_mm: 900,
+        
         shape: 'L',
         shapeConfig: {
-          shape: 'L',
-          vertical_leg: { width: 900, height: 2500 },
+          vertical_leg: { x_mm: 900, y_mm: 2500 },
           // missing horizontal_leg
         },
         imageUrl: 'https://example.com/couch.png',
@@ -200,14 +189,11 @@ describe('Furniture Model', () => {
       const invalidLShape: any = {
         id: 'couch-1',
         name: 'L-Shape Couch',
-        width_mm: 3000,
-        depth_mm: 2500,
-        height_mm: 900,
+        
         shape: 'L',
         shapeConfig: {
-          shape: 'L',
-          vertical_leg: { width: 0, height: 2500 }, // width = 0
-          horizontal_leg: { width: 3000, height: 900 },
+          vertical_leg: { x_mm: 0, y_mm: 2500 }, // x_mm = 0
+          horizontal_leg: { x_mm: 3000, y_mm: 900 },
         },
         imageUrl: 'https://example.com/couch.png',
       }
@@ -219,14 +205,11 @@ describe('Furniture Model', () => {
       const invalidLShape: any = {
         id: 'couch-1',
         name: 'L-Shape Couch',
-        width_mm: 3000,
-        depth_mm: 2500,
-        height_mm: 900,
+        
         shape: 'L',
         shapeConfig: {
-          shape: 'L',
-          vertical_leg: { width: -900, height: 2500 },
-          horizontal_leg: { width: 3000, height: 900 },
+          vertical_leg: { x_mm: -900, y_mm: 2500 },
+          horizontal_leg: { x_mm: 3000, y_mm: 900 },
         },
         imageUrl: 'https://example.com/couch.png',
       }
@@ -234,18 +217,15 @@ describe('Furniture Model', () => {
       expect(validateFurnitureItem(invalidLShape)).toBe(false)
     })
 
-    it('should reject L-shaped furniture with invalid outer bounds (vertical_leg.height < horizontal_leg.height)', () => {
+    it('should reject L-shaped furniture with invalid outer bounds (vertical_leg.y_mm < horizontal_leg.y_mm)', () => {
       const invalidLShape: any = {
         id: 'couch-1',
         name: 'L-Shape Couch',
-        width_mm: 3000,
-        depth_mm: 2500,
-        height_mm: 900,
+        
         shape: 'L',
         shapeConfig: {
-          shape: 'L',
-          vertical_leg: { width: 900, height: 800 }, // height < horizontal_leg.height
-          horizontal_leg: { width: 3000, height: 900 },
+          vertical_leg: { x_mm: 900, y_mm: 800 }, // y_mm < horizontal_leg.y_mm
+          horizontal_leg: { x_mm: 3000, y_mm: 900 },
         },
         imageUrl: 'https://example.com/couch.png',
       }
@@ -253,18 +233,15 @@ describe('Furniture Model', () => {
       expect(validateFurnitureItem(invalidLShape)).toBe(false)
     })
 
-    it('should reject L-shaped furniture with invalid outer bounds (horizontal_leg.width < vertical_leg.width)', () => {
+    it('should reject L-shaped furniture with invalid outer bounds (horizontal_leg.x_mm < vertical_leg.x_mm)', () => {
       const invalidLShape: any = {
         id: 'couch-1',
         name: 'L-Shape Couch',
-        width_mm: 3000,
-        depth_mm: 2500,
-        height_mm: 900,
+        
         shape: 'L',
         shapeConfig: {
-          shape: 'L',
-          vertical_leg: { width: 1000, height: 2500 },
-          horizontal_leg: { width: 800, height: 900 }, // width < vertical_leg.width
+          vertical_leg: { x_mm: 1000, y_mm: 2500 },
+          horizontal_leg: { x_mm: 800, y_mm: 900 }, // x_mm < vertical_leg.x_mm
         },
         imageUrl: 'https://example.com/couch.png',
       }
@@ -292,9 +269,9 @@ describe('Furniture Model', () => {
       const itemWithoutTags: FurnitureItem = {
         id: 'sofa-1',
         name: 'Test Sofa',
-        width_mm: 2000,
-        depth_mm: 900,
-        height_mm: 800,
+        x_mm: 2000,
+        y_mm: 900,
+        
         shape: 'rect',
         imageUrl: 'https://example.com/sofa.png',
       }
@@ -306,9 +283,9 @@ describe('Furniture Model', () => {
       const invalidItem = {
         id: 'sofa-1',
         name: 'Test Sofa',
-        width_mm: 2000,
-        depth_mm: 900,
-        height_mm: 800,
+        x_mm: 2000,
+        y_mm: 900,
+        
         shape: 'rect',
         imageUrl: 'https://example.com/sofa.png',
         tags: [1, 2, 3], // Numbers instead of strings

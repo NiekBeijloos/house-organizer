@@ -15,6 +15,7 @@ interface ScreenBPlacementToolProps {
   onItemPlaced: (item: PlacedItem) => void
   onItemMoved: (itemId: string, xPx: number, yPx: number) => void
   onItemRotated: (itemId: string, rotationDeg: number) => void
+  onItemDeleted: (itemId: string) => void
   selectedItemId: string | null
   onItemSelected: (itemId: string) => void
   draggedFurniture: FurnitureItem | null
@@ -28,6 +29,7 @@ export function ScreenBPlacementTool({
   onItemPlaced,
   onItemMoved,
   onItemRotated,
+  onItemDeleted,
   selectedItemId,
   onItemSelected,
   draggedFurniture,
@@ -131,6 +133,7 @@ export function ScreenBPlacementTool({
           scaleFactor={floorPlan.scaleFactor!}
           onMove={onItemMoved}
           onRotate={onItemRotated}
+          onDelete={onItemDeleted}
           isSelected={selectedItemId === item.id}
           onSelect={onItemSelected}
           viewState={viewState}

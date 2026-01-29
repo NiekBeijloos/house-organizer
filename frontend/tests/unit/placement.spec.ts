@@ -15,10 +15,8 @@ describe('Placement Service', () => {
   const sampleFurniture: FurnitureItem = {
     id: 'sofa-1',
     name: 'Test Sofa',
-    width_mm: 2000, // 2 meters
-    depth_mm: 900, // 0.9 meters
-    height_mm: 800,
-    shape: 'rect',
+    x_mm: 2000, // 2 meters
+    y_mm: 900, // 0.9 metersshape: 'rect',
     imageUrl: 'https://example.com/sofa.png',
     tags: ['living-room'],
   }
@@ -251,10 +249,8 @@ describe('Placement Service', () => {
       const furniture: FurnitureItem = {
         id: 'chair-1',
         name: 'Office Chair',
-        width_mm: 600, // 0.6m
-        depth_mm: 600, // 0.6m
-        height_mm: 1000,
-        imageUrl: '',
+        x_mm: 600, // 0.6m
+        y_mm: 600, // 0.6mimageUrl: '',
         tags: [],
       }
 
@@ -274,8 +270,8 @@ describe('Placement Service', () => {
     it('should generate L-shaped footprint with correct dimensions from shapeConfig', () => {
       const config = {
         shape: 'L' as const,
-        vertical_leg: { width: 900, height: 2500 },
-        horizontal_leg: { width: 3000, height: 900 },
+        vertical_leg: { x_mm: 900, y_mm: 2500 },
+        horizontal_leg: { x_mm: 3000, y_mm: 900 },
       }
       const scaleFactor = 50 // 50 px/m
 
@@ -292,8 +288,8 @@ describe('Placement Service', () => {
     it('should generate 6 points for L-shape polygon', () => {
       const config = {
         shape: 'L' as const,
-        vertical_leg: { width: 900, height: 2500 },
-        horizontal_leg: { width: 3000, height: 900 },
+        vertical_leg: { x_mm: 900, y_mm: 2500 },
+        horizontal_leg: { x_mm: 3000, y_mm: 900 },
       }
       const footprint = generateLShapeFootprint(config, 50)
       
@@ -303,8 +299,8 @@ describe('Placement Service', () => {
     it('should have correct point coordinates for L-shape', () => {
       const config = {
         shape: 'L' as const,
-        vertical_leg: { width: 900, height: 2500 },
-        horizontal_leg: { width: 3000, height: 900 },
+        vertical_leg: { x_mm: 900, y_mm: 2500 },
+        horizontal_leg: { x_mm: 3000, y_mm: 900 },
       }
       const scaleFactor = 50 // 50 px/m
 
@@ -327,8 +323,8 @@ describe('Placement Service', () => {
     it('should scale L-shape footprint correctly with different scale factors', () => {
       const config = {
         shape: 'L' as const,
-        vertical_leg: { width: 750, height: 1800 },
-        horizontal_leg: { width: 2400, height: 750 },
+        vertical_leg: { x_mm: 750, y_mm: 1800 },
+        horizontal_leg: { x_mm: 2400, y_mm: 750 },
       }
       
       // Test with scale factor 100 px/m
@@ -345,8 +341,8 @@ describe('Placement Service', () => {
     it('should maintain L-shape geometry accuracy within ±3%', () => {
       const config = {
         shape: 'L' as const,
-        vertical_leg: { width: 900, height: 2500 },
-        horizontal_leg: { width: 3000, height: 900 },
+        vertical_leg: { x_mm: 900, y_mm: 2500 },
+        horizontal_leg: { x_mm: 3000, y_mm: 900 },
       }
       const scaleFactor = 50
 
@@ -361,6 +357,139 @@ describe('Placement Service', () => {
 
       expect(widthError).toBeLessThan(0.03) // Less than 3% error
       expect(heightError).toBeLessThan(0.03)
+    })
+
+    it('should generate L-shape with vertical leg on left side (default)', () => {
+      const config = {
+        shape: 'L' as const,
+        vertical_leg: { x_mm: 900, y_mm: 2500 },
+        horizontal_leg: { x_mm: 3000, y_mm: 900 },
+        vertical_leg_position: 'left' as const,
+      }
+      const scaleFactor = 50
+
+      const footprint = generateLShapeFootprint(config, scaleFactor)
+      
+      const hWidth = 150 // 3m * 50
+      const hHeight = 45 // 0.9m * 50
+      const vWidth = 45 // 0.9m * 50
+      const vHeight = 125 // 2.5m * 50
+
+      // Verify left-side L-shape points
+      expect(footprint.points[0]).toEqual({ x: 0, y: 0 }) // Top-left
+      expect(footprint.points[1]).toEqual({ x: hWidth, y: 0 }) // Top-right
+      expect(footprint.points[2]).toEqual({ x: hWidth, y: hHeight }) // Inner corner (right)
+      expect(footprint.points[3]).toEqual({ x: vWidth, y: hHeight }) // Inner corner (center)
+      expect(footprint.points[4]).toEqual({ x: vWidth, y: vHeight }) // Bottom-right (vertical leg end)
+      expect(footprint.points[5]).toEqual({ x: 0, y: vHeight }) // Bottom-left
+    })
+
+    it('should generate L-shape with vertical leg on right side', () => {
+      const config = {
+        shape: 'L' as const,
+        vertical_leg: { x_mm: 900, y_mm: 2500 },
+        horizontal_leg: { x_mm: 3000, y_mm: 900 },
+        vertical_leg_position: 'right' as const,
+      }
+      const scaleFactor = 50
+
+      const footprint = generateLShapeFootprint(config, scaleFactor)
+      
+      const hWidth = 150 // 3m * 50
+      const hHeight = 45 // 0.9m * 50
+      const vWidth = 45 // 0.9m * 50
+      const vHeight = 125 // 2.5m * 50
+
+      // Verify right-side L-shape points (mirrored)
+      expect(footprint.points[0]).toEqual({ x: 0, y: 0 }) // Top-left
+      expect(footprint.points[1]).toEqual({ x: hWidth, y: 0 }) // Top-right
+      expect(footprint.points[2]).toEqual({ x: hWidth, y: vHeight }) // Bottom-right (vertical leg end)
+      expect(footprint.points[3]).toEqual({ x: hWidth - vWidth, y: vHeight }) // Bottom inner corner
+      expect(footprint.points[4]).toEqual({ x: hWidth - vWidth, y: hHeight }) // Inner corner (center)
+      expect(footprint.points[5]).toEqual({ x: 0, y: hHeight }) // Left inner corner
+      
+      // Bounding box should be the same regardless of position
+      expect(footprint.boundingBox.width).toBe(hWidth)
+      expect(footprint.boundingBox.height).toBe(vHeight)
+    })
+
+    it('should default to left position when vertical_leg_position is not specified', () => {
+      const configWithoutPosition = {
+        shape: 'L' as const,
+        vertical_leg: { x_mm: 900, y_mm: 2500 },
+        horizontal_leg: { x_mm: 3000, y_mm: 900 },
+      }
+      const configWithLeft = {
+        shape: 'L' as const,
+        vertical_leg: { x_mm: 900, y_mm: 2500 },
+        horizontal_leg: { x_mm: 3000, y_mm: 900 },
+        vertical_leg_position: 'left' as const,
+      }
+      const scaleFactor = 50
+
+      const footprintDefault = generateLShapeFootprint(configWithoutPosition, scaleFactor)
+      const footprintLeft = generateLShapeFootprint(configWithLeft, scaleFactor)
+      
+      // Should produce identical results
+      expect(footprintDefault.points).toEqual(footprintLeft.points)
+      expect(footprintDefault.boundingBox).toEqual(footprintLeft.boundingBox)
+    })
+
+    it('should maintain same bounding box dimensions for left and right positions', () => {
+      const configLeft = {
+        shape: 'L' as const,
+        vertical_leg: { x_mm: 750, y_mm: 1800 },
+        horizontal_leg: { x_mm: 2400, y_mm: 750 },
+        vertical_leg_position: 'left' as const,
+      }
+      const configRight = {
+        shape: 'L' as const,
+        vertical_leg: { x_mm: 750, y_mm: 1800 },
+        horizontal_leg: { x_mm: 2400, y_mm: 750 },
+        vertical_leg_position: 'right' as const,
+      }
+      const scaleFactor = 50
+
+      const footprintLeft = generateLShapeFootprint(configLeft, scaleFactor)
+      const footprintRight = generateLShapeFootprint(configRight, scaleFactor)
+      
+      // Bounding box should be identical
+      expect(footprintLeft.boundingBox.width).toBe(footprintRight.boundingBox.width)
+      expect(footprintLeft.boundingBox.height).toBe(footprintRight.boundingBox.height)
+      
+      // But points should be different (mirrored)
+      expect(footprintLeft.points).not.toEqual(footprintRight.points)
+    })
+
+    it('should generate valid polygon points for both left and right positions', () => {
+      const config = {
+        shape: 'L' as const,
+        vertical_leg: { x_mm: 900, y_mm: 2500 },
+        horizontal_leg: { x_mm: 3000, y_mm: 900 },
+      }
+      const scaleFactor = 50
+
+      const footprintLeft = generateLShapeFootprint({ ...config, vertical_leg_position: 'left' }, scaleFactor)
+      const footprintRight = generateLShapeFootprint({ ...config, vertical_leg_position: 'right' }, scaleFactor)
+      
+      // Both should have 6 points
+      expect(footprintLeft.points).toHaveLength(6)
+      expect(footprintRight.points).toHaveLength(6)
+      
+      // All points should be within bounding box
+      footprintLeft.points.forEach(point => {
+        expect(point.x).toBeGreaterThanOrEqual(0)
+        expect(point.x).toBeLessThanOrEqual(footprintLeft.boundingBox.width)
+        expect(point.y).toBeGreaterThanOrEqual(0)
+        expect(point.y).toBeLessThanOrEqual(footprintLeft.boundingBox.height)
+      })
+      
+      footprintRight.points.forEach(point => {
+        expect(point.x).toBeGreaterThanOrEqual(0)
+        expect(point.x).toBeLessThanOrEqual(footprintRight.boundingBox.width)
+        expect(point.y).toBeGreaterThanOrEqual(0)
+        expect(point.y).toBeLessThanOrEqual(footprintRight.boundingBox.height)
+      })
     })
   })
 
@@ -439,14 +568,12 @@ describe('Placement Service', () => {
       const lShapeFurniture: FurnitureItem = {
         id: 'couch-1',
         name: 'L-Shape Couch',
-        width_mm: 3000,
-        depth_mm: 2500,
-        height_mm: 900,
-        shape: 'L',
+        x_mm: 3000,
+        y_mm: 2500,shape: 'L',
         shapeConfig: {
           shape: 'L',
-          vertical_leg: { width: 900, height: 2500 },
-          horizontal_leg: { width: 3000, height: 900 },
+          vertical_leg: { x_mm: 900, y_mm: 2500 },
+          horizontal_leg: { x_mm: 3000, y_mm: 900 },
         },
         imageUrl: 'https://example.com/couch.png',
         tags: ['living-room'],
@@ -465,10 +592,8 @@ describe('Placement Service', () => {
       const roundFurniture: FurnitureItem = {
         id: 'table-1',
         name: 'Round Table',
-        width_mm: 1200,
-        depth_mm: 1200,
-        height_mm: 750,
-        shape: 'round',
+        x_mm: 1200,
+        y_mm: 1200,shape: 'round',
         imageUrl: 'https://example.com/table.png',
         tags: ['dining'],
       }
@@ -486,10 +611,8 @@ describe('Placement Service', () => {
       const rectFurniture: FurnitureItem = {
         id: 'sofa-1',
         name: 'Regular Sofa',
-        width_mm: 2000,
-        depth_mm: 900,
-        height_mm: 800,
-        shape: 'rect',
+        x_mm: 2000,
+        y_mm: 900,shape: 'rect',
         imageUrl: 'https://example.com/sofa.png',
         tags: ['living-room'],
       }

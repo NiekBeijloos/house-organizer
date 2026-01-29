@@ -33,9 +33,14 @@ export function validateJSONManifest(jsonData: unknown): ValidationResult {
       
       if (typeof candidate.id !== 'string') missing.push('id')
       if (typeof candidate.name !== 'string') missing.push('name')
-      if (typeof candidate.width_mm !== 'number' || candidate.width_mm <= 0) missing.push('width_mm')
-      if (typeof candidate.depth_mm !== 'number' || candidate.depth_mm <= 0) missing.push('depth_mm')
-      if (typeof candidate.height_mm !== 'number' || candidate.height_mm <= 0) missing.push('height_mm')
+      
+      // For L-shaped items, x_mm and y_mm are optional (derived from shapeConfig)
+      const requiresDimensions = candidate.shape !== 'L'
+      if (requiresDimensions) {
+        if (typeof candidate.x_mm !== 'number' || candidate.x_mm <= 0) missing.push('x_mm')
+        if (typeof candidate.y_mm !== 'number' || candidate.y_mm <= 0) missing.push('y_mm')
+      }
+      
       if (typeof candidate.imageUrl !== 'string') missing.push('imageUrl')
       if (candidate.tags !== undefined && (!Array.isArray(candidate.tags) || !candidate.tags.every((tag) => typeof tag === 'string'))) {
         missing.push('tags (must be array of strings if provided)')
@@ -47,10 +52,11 @@ export function validateJSONManifest(jsonData: unknown): ValidationResult {
       })
     } else {
       // Additional validation
-      if (item.width_mm <= 0 || item.depth_mm <= 0 || item.height_mm <= 0) {
+      const requiresDimensions = item.shape !== 'L'
+      if (requiresDimensions && (item.x_mm! <= 0 || item.y_mm! <= 0)) {
         errors.push({
           line: index + 1,
-          message: `Invalid dimensions at index ${index}: width_mm, depth_mm, and height_mm must be positive numbers`,
+          message: `Invalid dimensions at index ${index}: x_mm and y_mm must be positive numbers`,
         })
       } else if (
         item.imageUrl &&
@@ -88,7 +94,7 @@ export function validateCSVManifest(csvText: string): ValidationResult {
 
   // Parse header
   const header = lines[0].split(',').map((h) => h.trim())
-  const requiredFields = ['id', 'name', 'width_mm', 'depth_mm', 'height_mm', 'imageUrl', 'tags']
+  const requiredFields = ['id', 'name', 'imageUrl', 'tags', 'shape']
 
   const missingFields = requiredFields.filter((field) => !header.includes(field))
   if (missingFields.length > 0) {
@@ -116,10 +122,47 @@ export function validateCSVManifest(csvText: string): ValidationResult {
     header.forEach((field, index) => {
       const value = values[index]
 
-      if (field === 'width_mm' || field === 'depth_mm' || field === 'height_mm') {
-        item[field] = parseFloat(value)
+      if (field === 'x_mm' || field === 'y_mm') {
+        const parsed = parseFloat(value)
+        if (!isNaN(parsed) && parsed > 0) {
+          item[field] = parsed
+        }
+      } else if (field === 'vertical_leg_x_mm' || field === 'vertical_leg_y_mm' || 
+                 field === 'horizontal_leg_x_mm' || field === 'horizontal_leg_y_mm') {
+        // Handle L-shape config fields
+        const parsed = parseFloat(value)
+        if (!isNaN(parsed) && parsed > 0) {
+          if (!item.shapeConfig) {
+            item.shapeConfig = { 
+              vertical_leg: { x_mm: 0, y_mm: 0 }, 
+              horizontal_leg: { x_mm: 0, y_mm: 0 },
+              vertical_leg_position: 'left'
+            }
+          }
+          if (field === 'vertical_leg_x_mm') item.shapeConfig.vertical_leg.x_mm = parsed
+          else if (field === 'vertical_leg_y_mm') item.shapeConfig.vertical_leg.y_mm = parsed
+          else if (field === 'horizontal_leg_x_mm') item.shapeConfig.horizontal_leg.x_mm = parsed
+          else if (field === 'horizontal_leg_y_mm') item.shapeConfig.horizontal_leg.y_mm = parsed
+        }
+      } else if (field === 'vertical_leg_position') {
+        // Handle vertical_leg_position field
+        if (value === 'left' || value === 'right') {
+          if (!item.shapeConfig) {
+            item.shapeConfig = { 
+              vertical_leg: { x_mm: 0, y_mm: 0 }, 
+              horizontal_leg: { x_mm: 0, y_mm: 0 },
+              vertical_leg_position: value
+            }
+          } else {
+            item.shapeConfig.vertical_leg_position = value
+          }
+        }
       } else if (field === 'tags') {
-        item[field] = value.split(';').map((t) => t.trim())
+        item[field] = value.split(';').map((t) => t.trim()).filter((t) => t.length > 0)
+      } else if (field === 'shape') {
+        if (value === 'rect' || value === 'round' || value === 'L') {
+          item[field] = value
+        }
       } else {
         item[field as keyof FurnitureItem] = value as never
       }
@@ -130,10 +173,14 @@ export function validateCSVManifest(csvText: string): ValidationResult {
         line: i + 1,
         message: `Invalid furniture item at row ${i + 1}: missing or invalid required fields`,
       })
-    } else if (item.width_mm! <= 0 || item.depth_mm! <= 0 || item.height_mm! <= 0) {
+    } else if (
+      // Validate dimensions for non-L shapes (L-shapes use shapeConfig)
+      item.shape !== 'L' && 
+      (item.x_mm! <= 0 || item.y_mm! <= 0)
+    ) {
       errors.push({
         line: i + 1,
-        message: `Invalid dimensions at row ${i + 1}: width_mm, depth_mm, and height_mm must be positive numbers`,
+        message: `Invalid dimensions at row ${i + 1}: x_mm and y_mm must be positive numbers`,
       })
     } else if (item.imageUrl && !item.imageUrl.match(/^(https?:\/\/|data:)/)) {
       errors.push({
